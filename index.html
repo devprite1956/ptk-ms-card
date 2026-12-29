@@ -11,7 +11,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root { --bg: #020617; --card: #0b1120; }
-    body { font-family: 'Kanit', sans-serif; background: var(--bg); color: #e2e8f0; transition: background .2s ease; }
+    body { font-family: 'Kanit', sans-serif; background: var(--bg); color: #e2e8f0; transition: background .2s ease, color .2s ease; }
     .font-cond { font-family: 'Barlow Condensed', sans-serif; }
     .tooltip-wrap { position: relative; display: inline-flex; align-items: center; }
     .tooltip-btn {
@@ -35,11 +35,40 @@
     .tier-c { border-color: #64748b; }
     input[type="range"] { accent-color: #f59e0b; }
     .admin-locked { opacity: 0.55; pointer-events: none; }
-    .theme-dot { width: 18px; height: 18px; border-radius: 9999px; border: 2px solid #475569; cursor: pointer; transition: transform .15s ease, border-color .15s ease; }
-    .theme-dot.active { border-color: #f59e0b; transform: scale(1.15); }
+    .theme-pill { padding: 3px 9px; border-radius: 9999px; font-size: 11px; border: 1px solid #475569; cursor: pointer; transition: all .15s ease; }
+    .theme-pill.active { border-color: #f59e0b; box-shadow: 0 0 0 1px rgba(245,158,11,.5); font-weight: 600; }
+
+    /* ธีมหน้าเว็บ (เก็บในเครื่องใครเครื่องมัน) */
+    body.theme-light { color: #0f172a; }
+    body.theme-light header { background: rgba(248,250,252,.92) !important; border-color: #cbd5e1 !important; }
+    body.theme-light #hdrUnitName { color: #0f172a !important; }
+    body.theme-light #hdrUnitSub, body.theme-light .text-slate-400 { color: #475569 !important; }
+    body.theme-light .text-slate-300, body.theme-light .text-slate-200 { color: #1e293b !important; }
+    body.theme-light main .bg-slate-900\/70, body.theme-light main .bg-slate-900\/60 { background: rgba(255,255,255,.88) !important; border-color: #cbd5e1 !important; }
+    body.theme-light main .bg-slate-950, body.theme-light main .bg-slate-950\/80 { background: #f8fafc !important; border-color: #cbd5e1 !important; color: #0f172a !important; }
+    body.theme-light main .bg-slate-800 { background: #e2e8f0 !important; border-color: #cbd5e1 !important; color: #0f172a !important; }
+    body.theme-light main h2, body.theme-light main h3 { color: #0f172a !important; }
+
+    body.theme-sage { color: #dcfce7; }
+    body.theme-sage header { background: rgba(15,31,27,.92) !important; border-color: #264840 !important; }
+    body.theme-sage main .bg-slate-900\/70, body.theme-sage main .bg-slate-900\/60 { background: rgba(23,45,40,.84) !important; border-color: #2d554b !important; }
+    body.theme-sage main .bg-slate-950, body.theme-sage main .bg-slate-950\/80 { background: #0d1d1a !important; border-color: #284c43 !important; }
+
+    body.theme-warm { color: #fef3c7; }
+    body.theme-warm header { background: rgba(28,23,20,.92) !important; border-color: #4a3f37 !important; }
+    body.theme-warm main .bg-slate-900\/70, body.theme-warm main .bg-slate-900\/60 { background: rgba(41,34,29,.85) !important; border-color: #57483e !important; }
+    body.theme-warm main .bg-slate-950, body.theme-warm main .bg-slate-950\/80 { background: #171310 !important; border-color: #4a3c33 !important; }
+
+    /* คงโทนการ์ดและ Modal ให้ contrast ชัดเสมอทุกธีม */
+    #liveCard, #liveCard *, #pngModal, #pngModal *, #inspectModal, #inspectModal *, #pinModal, #pinModal * {
+      color-scheme: dark;
+    }
+    #liveCard h3, #inspectModal h3, #pngModal h3, #pinModal h3 { color: #ffffff !important; }
+    #liveCard .text-slate-400, #inspectModal .text-slate-400 { color: #94a3b8 !important; }
+    #liveCard .text-slate-300, #liveCard .text-slate-200, #inspectModal .text-slate-300 { color: #e2e8f0 !important; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col theme-dark">
 
   <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur">
     <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
@@ -52,12 +81,12 @@
       </div>
 
       <div class="flex items-center gap-2 flex-wrap">
-        <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-900 border border-slate-700" title="เปลี่ยนสีพื้นหลังเว็บ (เฉพาะเครื่องนี้)">
-          <span class="text-[11px] text-slate-400 mr-0.5 hidden sm:inline">ธีม:</span>
-          <button type="button" class="theme-dot" data-bg="#020617" style="background:#020617" title="มืดเดิม"></button>
-          <button type="button" class="theme-dot" data-bg="#0b1224" style="background:#0b1224" title="กรมท่าเข้ม"></button>
-          <button type="button" class="theme-dot" data-bg="#111827" style="background:#111827" title="ถ่านเข้ม"></button>
-          <button type="button" class="theme-dot" data-bg="#09151e" style="background:#09151e" title="น้ำเงินดึก"></button>
+        <div class="flex items-center gap-1 px-2 py-1 rounded-full bg-slate-900/90 border border-slate-700" title="เปลี่ยนธีมหน้าเว็บ (เฉพาะเครื่องนี้)">
+          <span class="text-[11px] text-slate-400 px-1 hidden sm:inline">ธีม:</span>
+          <button type="button" class="theme-pill active" data-theme="dark" style="background:#0f172a;color:#e2e8f0;">มืด</button>
+          <button type="button" class="theme-pill" data-theme="light" style="background:#f1f5f9;color:#0f172a;">สว่าง</button>
+          <button type="button" class="theme-pill" data-theme="sage" style="background:#1c3b34;color:#bbf7d0;">เขียว</button>
+          <button type="button" class="theme-pill" data-theme="warm" style="background:#382e27;color:#fde68a;">อุ่น</button>
         </div>
 
         <button id="refreshCloudBtn" type="button" class="text-xs px-2.5 py-1.5 rounded-lg border border-slate-700 bg-slate-900 hover:border-sky-500/60 text-slate-200 transition" title="ดึงข้อมูลล่าสุดจาก Supabase">
@@ -351,13 +380,20 @@
 
     const ADMIN_PIN = '1956';
 
+    const THEME_PRESETS = {
+      dark: { bg: '#020617', cls: 'theme-dark' },
+      light: { bg: '#f1f5f9', cls: 'theme-light' },
+      sage: { bg: '#13221f', cls: 'theme-sage' },
+      warm: { bg: '#1f1b18', cls: 'theme-warm' }
+    };
+
     const DIV_ACCENT = {
       'EMS': { hex: '#38bdf8', text: '#bae6fd', border: 'rgba(56,189,248,.6)' },
       'ROPE & USAR': { hex: '#10b981', text: '#a7f3d0', border: 'rgba(16,185,129,.6)' },
       'RESCUE & FIRE': { hex: '#f43f5e', text: '#fecdd3', border: 'rgba(244,63,94,.6)' },
-      'WATER': { hex: '#2dd4bf', text: '#99f6e4', border: 'rgba(45,212,191,.6)' },
+      'WATER': { hex: '#3b82f6', text: '#bfdbfe', border: 'rgba(59,130,246,.65)' },
       'HAZMAT': { hex: '#f59e0b', text: '#fde68a', border: 'rgba(245,158,11,.6)' },
-      'K9': { hex: '#34d399', text: '#a7f3d0', border: 'rgba(52,211,153,.6)' }
+      'K9': { hex: '#a18262', text: '#e7d8c5', border: 'rgba(161,130,98,.65)' }
     };
 
     const sb = window.supabase
@@ -450,19 +486,22 @@
       setTimeout(() => el.classList.add('hidden'), 2800);
     }
 
-    function applyTheme(hex) {
-      document.documentElement.style.setProperty('--bg', hex);
-      localStorage.setItem('ptk_local_theme_bg', hex);
-      document.querySelectorAll('.theme-dot').forEach(dot => {
-        dot.classList.toggle('active', dot.dataset.bg === hex);
+    function applyTheme(themeKey) {
+      const preset = THEME_PRESETS[themeKey] || THEME_PRESETS.dark;
+      document.documentElement.style.setProperty('--bg', preset.bg);
+      document.body.classList.remove('theme-dark', 'theme-light', 'theme-sage', 'theme-warm');
+      document.body.classList.add(preset.cls);
+      localStorage.setItem('ptk_local_theme_mode', themeKey in THEME_PRESETS ? themeKey : 'dark');
+      document.querySelectorAll('.theme-pill').forEach(pill => {
+        pill.classList.toggle('active', pill.dataset.theme === (themeKey in THEME_PRESETS ? themeKey : 'dark'));
       });
     }
 
     function initThemePicker() {
-      const saved = localStorage.getItem('ptk_local_theme_bg') || '#020617';
+      const saved = localStorage.getItem('ptk_local_theme_mode') || 'dark';
       applyTheme(saved);
-      document.querySelectorAll('.theme-dot').forEach(dot => {
-        dot.addEventListener('click', () => applyTheme(dot.dataset.bg));
+      document.querySelectorAll('.theme-pill').forEach(pill => {
+        pill.addEventListener('click', () => applyTheme(pill.dataset.theme));
       });
     }
 
