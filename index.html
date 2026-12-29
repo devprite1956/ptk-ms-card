@@ -34,6 +34,7 @@
     .tier-b { border-color: #10b981; box-shadow: 0 0 20px rgba(16,185,129,.15); }
     .tier-c { border-color: #64748b; }
     input[type="range"] { accent-color: #f59e0b; }
+    .admin-locked { opacity: 0.55; pointer-events: none; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -50,8 +51,8 @@
 
       <div class="flex items-center gap-2 flex-wrap">
         <span id="cloudBadge" class="text-xs px-2.5 py-1 rounded-full border border-amber-500/40 bg-amber-500/10 text-amber-300">กำลังเชื่อมต่อคลาวด์...</span>
-        <button id="modeToggleBtn" class="text-xs px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-900 hover:border-amber-500/50 transition">
-          โหมด: <span class="text-amber-400 font-semibold">Admin</span>
+        <button id="modeToggleBtn" class="text-xs px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-900 hover:border-emerald-500/50 transition">
+          โหมด: <span class="text-emerald-400 font-semibold">Member</span>
         </button>
       </div>
     </div>
@@ -61,7 +62,7 @@
       <button data-tab="org" class="nav-tab px-3.5 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800/70 whitespace-nowrap">ผังองค์กร</button>
       <button data-tab="rank" class="nav-tab px-3.5 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800/70 whitespace-nowrap">จัดอันดับ</button>
       <button data-tab="glossary" class="nav-tab px-3.5 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800/70 whitespace-nowrap">พจนานุกรม</button>
-      <button data-tab="config" class="nav-tab px-3.5 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800/70 whitespace-nowrap">ตั้งค่าหน่วย</button>
+      <button data-tab="config" id="navConfigBtn" class="nav-tab hidden px-3.5 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800/70 whitespace-nowrap">ตั้งค่าหน่วย</button>
     </nav>
   </header>
 
@@ -75,51 +76,76 @@
               <button id="filterActiveBtn" class="text-xs px-3 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">ประจำการ (Active)</button>
               <button id="filterInactiveBtn" class="text-xs px-3 py-1 rounded-lg bg-slate-800 text-slate-400 border border-slate-700">คลังเก็บ (Archive)</button>
             </div>
-            <button id="newMemberBtn" class="text-xs px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold">+ เพิ่มสมาชิกใหม่</button>
+            <button id="newMemberBtn" class="admin-only text-xs px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold">+ เพิ่มสมาชิกใหม่</button>
           </div>
           <div id="memberChips" class="flex flex-wrap gap-2"></div>
         </div>
 
         <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-5 space-y-5">
           <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-            <h2 class="font-semibold text-white">ข้อมูลสมาชิก & ค่าพลัง (Profile Editor)</h2>
+            <div>
+              <h2 class="font-semibold text-white">ข้อมูลสมาชิก & ค่าพลัง (Profile Editor)</h2>
+              <p id="memberModeNotice" class="text-[11px] text-emerald-300 mt-0.5">โหมดสมาชิก: แก้ไขได้เฉพาะรูปโปรไฟล์ MBTI และ WARP ZONE แล้วกดบันทึกขึ้นคลาวด์ได้เลย</p>
+            </div>
             <span id="formOvrBadge" class="text-xs px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 font-cond tracking-wide">OVR 75</span>
           </div>
 
-          <div class="grid sm:grid-cols-2 gap-4">
-            <div>
-              <label class="text-xs text-slate-400">รหัสประจำตัว (Code)</label>
-              <input id="fId" type="text" class="mt-1 w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm focus:border-amber-500 outline-none" placeholder="เช่น PTKMS-6001" />
+          <div id="adminFieldsWrap" class="space-y-5">
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label class="text-xs text-slate-400">รหัสประจำตัว (Code)</label>
+                <input id="fId" type="text" class="mt-1 w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm focus:border-amber-500 outline-none" placeholder="เช่น PTKMS-6001" />
+              </div>
+              <div>
+                <label class="text-xs text-slate-400">ชื่อ-นามสกุล (Full Name)</label>
+                <input id="fName" type="text" class="mt-1 w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm focus:border-amber-500 outline-none" placeholder="กรอกชื่อสมาชิก" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="text-xs text-slate-400">ตำแหน่ง / ยศ (Title / Rank)</label>
+                <input id="fTitle" type="text" class="mt-1 w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm focus:border-amber-500 outline-none" placeholder="พิมพ์เองหรือกดเลือกจากด้านล่าง..." />
+                <div id="rankPresets" class="flex flex-wrap gap-1.5 mt-2"></div>
+              </div>
+              <div>
+                <label class="text-xs text-slate-400">บทบาทหลัก (Primary Role)</label>
+                <select id="fPrimaryRole" class="mt-1 w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm focus:border-amber-500 outline-none"></select>
+              </div>
+              <div>
+                <label class="text-xs text-slate-400">สายงานหลัก (Primary Division)</label>
+                <select id="fPrimaryDiv" class="mt-1 w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm focus:border-amber-500 outline-none"></select>
+              </div>
+              <div>
+                <label class="text-xs text-slate-400">กรุ๊ปเลือด (ไม่แสดงบนหน้าการ์ด)</label>
+                <select id="fBlood" class="mt-1 w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm focus:border-amber-500 outline-none">
+                  <option>ไม่ระบุ</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+                  <option>O+</option><option>O-</option><option>AB+</option><option>AB-</option>
+                </select>
+              </div>
             </div>
-            <div>
-              <label class="text-xs text-slate-400">ชื่อ-นามสกุล (Full Name)</label>
-              <input id="fName" type="text" class="mt-1 w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm focus:border-amber-500 outline-none" placeholder="กรอกชื่อสมาชิก" />
+
+            <div class="space-y-2">
+              <h3 class="text-xs font-semibold text-slate-300">ค่าพลัง 6 ด้าน (Attributes)</h3>
+              <div id="statsContainer" class="grid sm:grid-cols-2 gap-3"></div>
             </div>
-            <div class="sm:col-span-2">
-              <label class="text-xs text-slate-400">ตำแหน่ง / ยศ (Title / Rank)</label>
-              <input id="fTitle" type="text" class="mt-1 w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm focus:border-amber-500 outline-none" placeholder="พิมพ์เองหรือกดเลือกจากด้านล่าง..." />
-              <div id="rankPresets" class="flex flex-wrap gap-1.5 mt-2"></div>
-            </div>
-            <div>
-              <label class="text-xs text-slate-400">บทบาทหลัก (Primary Role)</label>
-              <select id="fPrimaryRole" class="mt-1 w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm focus:border-amber-500 outline-none"></select>
-            </div>
-            <div>
-              <label class="text-xs text-slate-400">สายงานหลัก (Primary Division)</label>
-              <select id="fPrimaryDiv" class="mt-1 w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm focus:border-amber-500 outline-none"></select>
-            </div>
-            <div>
-              <label class="text-xs text-slate-400">กรุ๊ปเลือด (ไม่แสดงบนหน้าการ์ด)</label>
-              <select id="fBlood" class="mt-1 w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm focus:border-amber-500 outline-none">
-                <option>ไม่ระบุ</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option>
-                <option>O+</option><option>O-</option><option>AB+</option><option>AB-</option>
-              </select>
+
+            <div class="space-y-3">
+              <div>
+                <div class="text-xs text-slate-300 mb-1.5">บทบาทที่ปฏิบัติได้ (Roles)</div>
+                <div id="rolesChips" class="flex flex-wrap gap-2"></div>
+              </div>
+              <div>
+                <div class="text-xs text-slate-300 mb-1.5">วุฒิบัตรทั้งหมด (Certifications)</div>
+                <div id="certsChips" class="flex flex-wrap gap-2"></div>
+              </div>
+              <div>
+                <div class="text-xs text-slate-300 mb-1.5">สายงานที่สังกัด (Divisions)</div>
+                <div id="divsChips" class="flex flex-wrap gap-2"></div>
+              </div>
             </div>
           </div>
 
           <div class="border border-sky-500/30 bg-sky-950/20 rounded-xl p-4 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-xs font-semibold text-sky-300">รูปโปรไฟล์ & ปรับตำแหน่ง/ซูม (PHOTO PAN & ZOOM)</span>
+              <span class="text-xs font-semibold text-sky-300">รูปโปรไฟล์ & ปรับตำแหน่ง/ซูม (แก้ไขได้ทั้ง Admin และ Member)</span>
               <div class="flex items-center gap-1.5">
                 <button type="button" id="fitCoverBtn" class="text-xs px-2.5 py-1 rounded-lg bg-sky-500 text-slate-950 font-semibold">เต็มกรอบ (Cover)</button>
                 <button type="button" id="fitContainBtn" class="text-xs px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 border border-slate-700">เห็นทั้งรูป (Contain)</button>
@@ -152,26 +178,6 @@
             </div>
           </div>
 
-          <div class="space-y-2">
-            <h3 class="text-xs font-semibold text-slate-300">ค่าพลัง 6 ด้าน (Attributes)</h3>
-            <div id="statsContainer" class="grid sm:grid-cols-2 gap-3"></div>
-          </div>
-
-          <div class="space-y-3">
-            <div>
-              <div class="text-xs text-slate-300 mb-1.5">บทบาทที่ปฏิบัติได้ (Roles)</div>
-              <div id="rolesChips" class="flex flex-wrap gap-2"></div>
-            </div>
-            <div>
-              <div class="text-xs text-slate-300 mb-1.5">วุฒิบัตรทั้งหมด (Certifications)</div>
-              <div id="certsChips" class="flex flex-wrap gap-2"></div>
-            </div>
-            <div>
-              <div class="text-xs text-slate-300 mb-1.5">สายงานที่สังกัด (Divisions)</div>
-              <div id="divsChips" class="flex flex-wrap gap-2"></div>
-            </div>
-          </div>
-
           <div class="border border-emerald-500/30 bg-emerald-950/20 rounded-xl p-4 space-y-3">
             <div class="text-xs font-semibold text-emerald-300">MEMBER EDITABLE ZONE (แก้ไขได้เสมอแม้ในโหมดสมาชิก)</div>
             <div class="grid sm:grid-cols-2 gap-3">
@@ -192,8 +198,8 @@
           <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-800">
             <button id="saveBtn" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-sm">บันทึกขึ้นคลาวด์ (Save)</button>
             <button id="exportPngBtn" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-sm">Export PNG 840×1260</button>
-            <button id="archiveBtn" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 text-sm">ย้ายเข้าคลังเก็บ</button>
-            <button id="deleteBtn" class="px-3.5 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 text-sm ml-auto">ลบสมาชิก</button>
+            <button id="archiveBtn" class="admin-only px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 text-sm">ย้ายเข้าคลังเก็บ</button>
+            <button id="deleteBtn" class="admin-only px-3.5 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 text-sm ml-auto">ลบสมาชิก</button>
           </div>
         </div>
       </div>
@@ -283,6 +289,18 @@
     </section>
   </main>
 
+  <div id="pinModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-xs w-full p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-semibold text-white text-sm">เข้าสู่โหมด Admin</h3>
+        <button id="closePinModal" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+      <input id="adminPinInput" type="password" inputmode="numeric" placeholder="กรอกรหัส PIN" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-center text-lg tracking-[0.35em] focus:border-amber-500 outline-none" />
+      <p id="pinErrorMsg" class="hidden text-xs text-rose-400 text-center">รหัส PIN ไม่ถูกต้อง</p>
+      <button id="submitPinBtn" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-sm">ปลดล็อก Admin</button>
+    </div>
+  </div>
+
   <div id="pngModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-4 space-y-3">
       <div class="flex items-center justify-between">
@@ -311,6 +329,8 @@
       publishableKey: 'sb_publishable_Yc-gE5DcKqKlaJHVc4ziwg_ZJzWRcGl',
       bucket: 'avatars'
     };
+
+    const ADMIN_PIN = '1956';
 
     const sb = window.supabase
       ? window.supabase.createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.publishableKey)
@@ -366,7 +386,7 @@
     const MBTI_LIST = ['INTJ','INTP','ENTJ','ENTP','INFJ','INFP','ENFJ','ENFP','ISTJ','ISFJ','ESTJ','ESFJ','ISTP','ISFP','ESTP','ESFP'];
 
     let state = {
-      isAdmin: true,
+      isAdmin: false,
       filterStatus: 'active',
       orgView: 'cards',
       unitConfig: { unit_name: 'PTK MS', unit_subtitle: 'EMS & Rescue Unit' },
@@ -400,6 +420,18 @@
       el.textContent = msg;
       el.className = `fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl font-semibold text-sm shadow-xl ${isErr ? 'bg-rose-500 text-white' : 'bg-emerald-500 text-slate-950'}`;
       setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    function applyModeUI() {
+      const btn = document.getElementById('modeToggleBtn');
+      btn.innerHTML = `โหมด: <span class="${state.isAdmin ? 'text-amber-400' : 'text-emerald-400'} font-semibold">${state.isAdmin ? 'Admin' : 'Member'}</span>`;
+      document.querySelectorAll('.admin-only').forEach(el => el.classList.toggle('hidden', !state.isAdmin));
+      document.getElementById('navConfigBtn').classList.toggle('hidden', !state.isAdmin);
+      document.getElementById('adminFieldsWrap').classList.toggle('admin-locked', !state.isAdmin);
+      document.getElementById('memberModeNotice').classList.toggle('hidden', state.isAdmin);
+      if (!state.isAdmin && !document.getElementById('tab-config').classList.contains('hidden')) {
+        document.querySelector('[data-tab="builder"]').click();
+      }
     }
 
     function calcOvr(m) {
@@ -446,6 +478,7 @@
       state.selectedId = state.members[0]?.id || null;
       applyUnitConfigUI();
       renderAll();
+      applyModeUI();
     }
 
     function applyUnitConfigUI() {
@@ -625,7 +658,7 @@
       const list = state.members.filter(m => (m.status || 'active') === state.filterStatus);
       const wrap = document.getElementById('memberChips');
       if (!list.length) {
-        wrap.innerHTML = `<span class="text-xs text-slate-500">ยังไม่มีข้อมูลสมาชิกในหมวดนี้ — กรอกฟอร์มหรือกด "+ เพิ่มสมาชิกใหม่"</span>`;
+        wrap.innerHTML = `<span class="text-xs text-slate-500">ยังไม่มีข้อมูลสมาชิกในหมวดนี้</span>`;
         return;
       }
       wrap.innerHTML = list.map(m => `
@@ -758,6 +791,36 @@
     }
 
     async function saveCurrentMember() {
+      if (!state.isAdmin) {
+        const cur = state.members.find(x => x.id === state.selectedId);
+        if (!cur) {
+          showToast('กรุณาเลือกชื่อสมาชิกที่ต้องการแก้ไขก่อน', true);
+          return;
+        }
+        const patch = {
+          mbti: document.getElementById('fMbti').value,
+          warp_zone: document.getElementById('fWarp').value.trim(),
+          photo_url: document.getElementById('fPhotoUrl').value.trim(),
+          photo_fit: currentPhotoFit,
+          photo_zoom: +document.getElementById('fZoom').value,
+          photo_x: +document.getElementById('fX').value,
+          photo_y: +document.getElementById('fY').value,
+          updated_at: new Date().toISOString()
+        };
+        Object.assign(cur, patch);
+        localStorage.setItem('ptk_members_v32', JSON.stringify(state.members));
+        try {
+          if (!sb) throw new Error('no supabase');
+          const { error } = await sb.from('members').update(patch).eq('id', cur.id);
+          if (error) throw error;
+          showToast('อัปเดตรูป MBTI และ WARP ZONE ขึ้น Supabase สำเร็จ');
+        } catch (e) {
+          showToast('บันทึกในเครื่องแล้ว (คลาวด์ขัดข้อง)', true);
+        }
+        renderMemberChips(); renderOrg(); renderRank();
+        return;
+      }
+
       const m = getCurrentMemberObj();
       if (!m.id || !m.name) {
         showToast('กรุณากรอกรหัสและชื่อสมาชิกก่อนบันทึก', true);
@@ -847,7 +910,8 @@
 
     document.querySelectorAll('.nav-tab').forEach(btn => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('.nav-tab').forEach(b => b.className = 'nav-tab px-3.5 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800/70 whitespace-nowrap');
+        if (btn.dataset.tab === 'config' && !state.isAdmin) return;
+        document.querySelectorAll('.nav-tab').forEach(b => b.className = 'nav-tab px-3.5 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800/70 whitespace-nowrap' + (b.id === 'navConfigBtn' && !state.isAdmin ? ' hidden' : ''));
         btn.className = 'nav-tab px-3.5 py-1.5 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40 whitespace-nowrap';
         ['builder','org','rank','glossary','config'].forEach(t => document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== btn.dataset.tab));
       });
@@ -899,6 +963,7 @@
     document.getElementById('closeInspectModal').onclick = () => document.getElementById('inspectModal').classList.add('hidden');
 
     document.getElementById('newMemberBtn').onclick = () => {
+      if (!state.isAdmin) return;
       const blank = makeBlankMember();
       state.selectedId = null;
       loadMemberToForm(blank);
@@ -909,6 +974,7 @@
     document.getElementById('filterInactiveBtn').onclick = () => { state.filterStatus = 'inactive'; renderMemberChips(); };
 
     document.getElementById('archiveBtn').onclick = async () => {
+      if (!state.isAdmin) return;
       const cur = state.members.find(m => m.id === state.selectedId);
       if (!cur) return;
       const next = cur.status === 'inactive' ? 'active' : 'inactive';
@@ -921,6 +987,7 @@
     };
 
     document.getElementById('deleteBtn').onclick = async () => {
+      if (!state.isAdmin) return;
       const cur = state.members.find(m => m.id === state.selectedId);
       if (!cur || !confirm(`ยืนยันการลบ ${cur.name} (${cur.id}) ถาวรหรือไม่?`)) return;
       state.members = state.members.filter(m => m.id !== cur.id);
@@ -932,6 +999,7 @@
     };
 
     document.getElementById('saveCfgBtn').onclick = async () => {
+      if (!state.isAdmin) return;
       state.unitConfig.unit_name = document.getElementById('cfgName').value.trim() || 'PTK MS';
       state.unitConfig.unit_subtitle = document.getElementById('cfgSub').value.trim() || 'EMS & Rescue Unit';
       if (sb) await sb.from('unit_config').upsert({ id: 1, ...state.unitConfig, updated_at: new Date().toISOString() });
@@ -940,7 +1008,7 @@
     };
 
     document.getElementById('clearLocalBtn').onclick = () => {
-      if (!confirm('ล้างข้อมูลแคชในเครื่องทั้งหมดหรือไม่?')) return;
+      if (!state.isAdmin || !confirm('ล้างข้อมูลแคชในเครื่องทั้งหมดหรือไม่?')) return;
       localStorage.removeItem('ptk_members_v32');
       state.members = [];
       state.selectedId = null;
@@ -954,6 +1022,7 @@
     };
 
     document.getElementById('importJsonFile').addEventListener('change', (e) => {
+      if (!state.isAdmin) return;
       const file = e.target.files?.[0]; if (!file) return;
       const r = new FileReader();
       r.onload = () => {
@@ -968,10 +1037,39 @@
       r.readAsText(file);
     });
 
-    document.getElementById('modeToggleBtn').onclick = () => {
-      state.isAdmin = !state.isAdmin;
-      document.getElementById('modeToggleBtn').innerHTML = `โหมด: <span class="${state.isAdmin ? 'text-amber-400' : 'text-emerald-400'} font-semibold">${state.isAdmin ? 'Admin' : 'Member'}</span>`;
+    const openPinModal = () => {
+      document.getElementById('adminPinInput').value = '';
+      document.getElementById('pinErrorMsg').classList.add('hidden');
+      document.getElementById('pinModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('adminPinInput').focus(), 50);
     };
+
+    const verifyPin = () => {
+      const val = document.getElementById('adminPinInput').value.trim();
+      if (val === ADMIN_PIN) {
+        state.isAdmin = true;
+        document.getElementById('pinModal').classList.add('hidden');
+        applyModeUI();
+        showToast('เข้าสู่โหมด Admin แล้ว');
+      } else {
+        document.getElementById('pinErrorMsg').classList.remove('hidden');
+      }
+    };
+
+    document.getElementById('modeToggleBtn').onclick = () => {
+      if (state.isAdmin) {
+        state.isAdmin = false;
+        applyModeUI();
+        showToast('กลับสู่โหมด Member แล้ว');
+      } else {
+        openPinModal();
+      }
+    };
+    document.getElementById('closePinModal').onclick = () => document.getElementById('pinModal').classList.add('hidden');
+    document.getElementById('submitPinBtn').onclick = verifyPin;
+    document.getElementById('adminPinInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') verifyPin();
+    });
 
     initStaticControls();
     loadCloudData();
