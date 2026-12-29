@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PTK MS v3.2 — EMS & Rescue Unit Profile Builder</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root { --bg: #020617; --card: #0b1120; }
+    body { font-family: 'Kanit', sans-serif; background: var(--bg); color: #e2e8f0; }
+    .font-cond { font-family: 'Barlow Condensed', sans-serif; }
+    .tooltip-wrap { position: relative; display: inline-flex; align-items: center; }
+    .tooltip-btn {
+      width: 16px; height: 16px; border-radius: 9999px;
+      border: 1px solid #475569; color: #94a3b8; font-size: 10px;
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: help; margin-left: 4px; background: #0f172a;
+    }
+    .tooltip-box {
+      position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%);
+      background: #0f172a; color: #f8fafc; border: 1px solid #334155;
+      padding: 6px 10px; border-radius: 8px; font-size: 11px; line-height: 1.35;
+      white-space: nowrap; z-index: 60; opacity: 0; pointer-events: none;
+      transition: opacity .15s ease; box-shadow: 0 10px 25px rgba(0,0,0,.5);
+    }
+    .tooltip-wrap:hover .tooltip-box, .tooltip-wrap:focus-within .tooltip-box { opacity: 1; }
+    .chip-active { border-color: #f59e0b !important; background: rgba(245,158,11,.15) !important; color: #fde68a !important; }
+    .tier-s { border-color: #f59e0b; box-shadow: 0 0 28px rgba(245,158,11,.22); }
+    .tier-a { border-color: #38bdf8; box-shadow: 0 0 24px rgba(56,189,248,.18); }
+    .tier-b { border-color: #10b981; box-shadow: 0 0 20px rgba(16,185,129,.15); }
+    .tier-c { border-color: #64748b; }
+    input[type="range"] { accent-color: #f59e0b; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center font-cond font-bold text-amber-400 text-xl">P</div>
+        <div>
+          <h1 id="hdrUnitName" class="font-cond font-extrabold text-2xl tracking-wide text-white leading-none">PTK MS</h1>
+          <p id="hdrUnitSub" class="text-xs text-slate-400">EMS & Rescue Unit • v3.2</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <span id="cloudBadge" class="text-xs px-2.5 py-1 rounded-full border border-amber-500/40 bg-amber-500/10 text-amber-300">กำลังเชื่อมต่อคลาวด์...</span>
+        <button id="modeToggleBtn" class="text-xs px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-900 hover:border-amber-500/50 transition">
+          โหมด: <span class="text-amber-400 font-semibold">Admin</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="max-w-7xl mx-auto px-4 flex gap-1 overflow-x-auto pb-2 text-sm">
+      <button data-tab="builder" class="nav-tab px-3.5 py-1.5 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40 whitespace-nowrap">สร้างการ์ด</button>
+      <button data-tab="org" class="nav-tab px-3.5 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800/70 whitespace-nowrap">ผังองค์กร</button>
+      <button data-tab="rank" class="nav-tab px-3.5 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800/70 whitespace-nowrap">จัดอันดับ</button>
+      <button data-tab="glossary" class="nav-tab px-3.5 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800/70 whitespace-nowrap">พจนานุกรม</button>
+      <button data-tab="config" class="nav-tab px-3.5 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800/70 whitespace-nowrap">ตั้งค่าหน่วย</button>
+    </nav>
+  </header>
+
+  <main class="max-w-7xl w-full mx-auto px-4 py-6 flex-1">
+
+    <!-- TAB: BUILDER -->
+    <section id="tab-builder" class="grid lg:grid-cols-12 gap-6 items-start">
+      <!-- Left: Member List & Form -->
+      <div class="lg:col-span-7 space-y-5">
+        <!-- Member Selector -->
+        <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex gap-2">
+              <button id="filterActiveBtn" class="text-xs px-3 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">ประจำการ (Active)</button>
+              <button id="filterInactiveBtn" class="text-xs px-3 py-1 rounded-lg bg-slate-800 text-slate-400 border border-slate-700">คลังเก็บ (Archive)</button>
+            </div>
+            <button id="newMemberBtn" class="text-xs px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold">+ เพิ่มสมาชิกใหม่</button>
+          </div>
+          <div id="memberChips" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- Profile Editor -->
+        <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-5 space-y-5">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <h2 class="font-semibold text-white">ข้อมูลสมาชิก & ค่าพลัง (Profile Editor)</h2>
+            <span id="formOvrBadge" class="text-xs px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 font-cond tracking-wide">OVR 75</span>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label class="text-xs text-slate-400">รหัสประจำตัว (Code)</label>
+              <input id="fId" type="text" class="mt-1 w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm focus:border-amber-500 outline-none" placeholder="PTKMS-6001" />
+            </div>
+            <div>
+              <label class="text-xs text-slate-400">ชื่อ-นามสกุล (Full Name)</label>
+              <input id="fName" type="text" class="mt-1 w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm focus:border-amber-500 outline-none" placeholder="SUPHAKIT" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="text-xs text-slate-400">ตำแหน่ง / ยศ (Title / Rank)</label>
+              <input id="fTitle" type="text" class="mt-1 w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm focus:border-amber-500 outline-none" placeholder="พิมพ์เองหรือกดเลือกจากด้านล่าง..." />
+              <div id="rankPresets" class="flex flex-wrap gap-1.5 mt-2"></div>
+            </div>
+            <div>
+              <label class="text-xs text-slate-400">บทบาทหลัก (Primary Role)</label>
+              <select id="fPrimaryRole" class="mt-1 w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm focus:border-amber-500 outline-none"></select>
+            </div>
+            <div>
+              <label class="text-xs text-slate-400">สายงานหลัก (Primary Division)</label>
+              <select id="fPrimaryDiv" class="mt-1 w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm focus:border-amber-500 outline-none"></select>
+            </div>
+            <div>
+              <label class="text-xs text-slate-400">กรุ๊ปเลือด (ไม่แสดงบนหน้าการ์ด)</label>
+              <select id="fBlood" class="mt-1 w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm focus:border-amber-500 outline-none">
+                <option>ไม่ระบุ</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+                <option>O+</option><option>O-</option><option>AB+</option><option>AB-</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Photo Upload & Pan/Zoom -->
+          <div class="border border-sky-500/30 bg-sky-950/20 rounded-xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-sky-300">รูปโปรไฟล์ & ปรับตำแหน่ง/ซูม (PHOTO PAN & ZOOM)</span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" id="fitCoverBtn" class="text-xs px-2.5 py-1 rounded-lg bg-sky-500 text-slate-950 font-semibold">เต็มกรอบ (Cover)</button>
+                <button type="button" id="fitContainBtn" class="text-xs px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 border border-slate-700">เห็นทั้งรูป (Contain)</button>
+                <button type="button" id="resetPhotoBtn" class="text-xs px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 border border-slate-700">รีเซ็ต</button>
+              </div>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-3">
+              <div>
+                <label class="text-xs text-slate-400">อัปโหลดรูปจากเครื่อง (ขึ้น Supabase Storage)</label>
+                <input id="fPhotoFile" type="file" accept="image/*" class="mt-1 w-full text-xs text-slate-300 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-sky-500 file:text-slate-950 file:font-semibold" />
+              </div>
+              <div>
+                <label class="text-xs text-slate-400">หรือวางลิงก์รูปภาพ (Photo URL)</label>
+                <input id="fPhotoUrl" type="url" class="mt-1 w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-sm outline-none focus:border-sky-400" placeholder="https://..." />
+              </div>
+            </div>
+            <div class="grid sm:grid-cols-3 gap-3 text-xs">
+              <div>
+                <div class="flex justify-between mb-1"><span class="text-slate-400">ซูมรูป (Zoom)</span><span id="lblZoom" class="text-sky-300">100%</span></div>
+                <input id="fZoom" type="range" min="50" max="220" value="100" class="w-full" />
+              </div>
+              <div>
+                <div class="flex justify-between mb-1"><span class="text-slate-400">เลื่อนซ้าย-ขวา (X)</span><span id="lblX" class="text-sky-300">50%</span></div>
+                <input id="fX" type="range" min="0" max="100" value="50" class="w-full" />
+              </div>
+              <div>
+                <div class="flex justify-between mb-1"><span class="text-slate-400">เลื่อนขึ้น-ลง (Y)</span><span id="lblY" class="text-sky-300">25%</span></div>
+                <input id="fY" type="range" min="0" max="100" value="25" class="w-full" />
+              </div>
+            </div>
+          </div>
+
+          <!-- 6 Stats -->
+          <div class="space-y-2">
+            <h3 class="text-xs font-semibold text-slate-300">ค่าพลัง 6 ด้าน (Attributes)</h3>
+            <div id="statsContainer" class="grid sm:grid-cols-2 gap-3"></div>
+          </div>
+
+          <!-- Multi-select chips -->
+          <div class="space-y-3">
+            <div>
+              <div class="text-xs text-slate-300 mb-1.5">บทบาทที่ปฏิบัติได้ (Roles)</div>
+              <div id="rolesChips" class="flex flex-wrap gap-2"></div>
+            </div>
+            <div>
+              <div class="text-xs text-slate-300 mb-1.5">วุฒิบัตรทั้งหมด (Certifications)</div>
+              <div id="certsChips" class="flex flex-wrap gap-2"></div>
+            </div>
+            <div>
+              <div class="text-xs text-slate-300 mb-1.5">สายงานที่สังกัด (Divisions)</div>
+              <div id="divsChips" class="flex flex-wrap gap-2"></div>
+            </div>
+          </div>
+
+          <!-- Member Editable Zone -->
+          <div class="border border-emerald-500/30 bg-emerald-950/20 rounded-xl p-4 space-y-3">
+            <div class="text-xs font-semibold text-emerald-300">MEMBER EDITABLE ZONE (แก้ไขได้เสมอแม้ในโหมดสมาชิก)</div>
+            <div class="grid sm:grid-cols-2 gap-3">
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label class="text-xs text-slate-300">MBTI</label>
+                  <a href="https://www.16personalities.com/th" target="_blank" class="text-[11px] px-2 py-0.5 rounded-full border border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/10">ทำแบบทดสอบ MBTI ↗</a>
+                </div>
+                <select id="fMbti" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm outline-none focus:border-emerald-400"></select>
+              </div>
+              <div>
+                <label class="text-xs text-slate-300 mb-1 block">ข้อความช่อง WARP ZONE</label>
+                <input id="fWarp" type="text" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm outline-none focus:border-emerald-400" placeholder="เช่น IG : your.ig" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-800">
+            <button id="saveBtn" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-sm">บันทึกขึ้นคลาวด์ (Save)</button>
+            <button id="exportPngBtn" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-sm">Export PNG 840×1260</button>
+            <button id="archiveBtn" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 text-sm">ย้ายเข้าคลังเก็บ</button>
+            <button id="deleteBtn" class="px-3.5 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 text-sm ml-auto">ลบสมาชิก</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Live 2:3 Card Preview -->
+      <div class="lg:col-span-5 lg:sticky lg:top-28 flex flex-col items-center">
+        <div id="liveCard" class="w-full max-w-[380px] aspect-[2/3] rounded-3xl overflow-hidden bg-[#0b1120] border-2 tier-s relative flex flex-col select-none">
+          <!-- Photo -->
+          <div class="relative h-[56%] w-full overflow-hidden rounded-t-[22px] bg-[#0b1120]">
+            <img id="pvPhoto" src="" alt="" class="w-full h-full object-cover" crossorigin="anonymous" />
+            <!-- Seamless feathering -->
+            <div class="absolute inset-0 pointer-events-none" style="background: linear-gradient(to bottom, rgba(11,17,32,.35) 0%, transparent 18%, transparent 58%, #0b1120 100%), linear-gradient(to right, #0b1120 0%, transparent 12%, transparent 88%, #0b1120 100%);"></div>
+            <!-- Top Badges -->
+            <div class="absolute top-3.5 left-4 right-4 flex items-start justify-between">
+              <div class="bg-slate-950/70 backdrop-blur border border-amber-500/40 rounded-xl px-3 py-1 text-center">
+                <div id="pvOvr" class="font-cond font-extrabold text-3xl text-amber-400 leading-none">75</div>
+                <div id="pvRoleBadge" class="text-[10px] font-semibold text-slate-200 tracking-wider">MED</div>
+              </div>
+              <div class="text-right">
+                <div id="pvDivBadge" class="text-[10px] px-2.5 py-0.5 rounded-full bg-slate-950/75 border border-slate-600 text-slate-200 font-semibold">EMS</div>
+                <div id="pvId" class="text-[10px] text-slate-300 mt-1 font-cond tracking-wider">PTKMS-6001</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card Body -->
+          <div class="flex-1 px-5 pb-4 -mt-4 relative z-10 flex flex-col justify-between">
+            <div class="text-center">
+              <h3 id="pvName" class="font-cond font-extrabold text-3xl text-white tracking-wide leading-tight">SUPHAKIT</h3>
+              <p id="pvTitle" class="text-xs text-amber-300 font-medium mt-0.5">หัวหน้าชุดปฏิบัติการ</p>
+            </div>
+
+            <!-- 6 Stats grid -->
+            <div id="pvStats" class="grid grid-cols-3 gap-1.5 my-2 text-center"></div>
+
+            <!-- Footer -->
+            <div class="border-t border-slate-800/80 pt-2 flex items-center justify-between text-[10px] text-slate-400">
+              <span id="pvMbti" class="px-2 py-0.5 rounded bg-slate-800 text-slate-200 font-semibold">ISTP</span>
+              <span id="pvWarp" class="truncate max-w-[190px] text-amber-200/90"></span>
+            </div>
+          </div>
+        </div>
+        <p class="text-[11px] text-slate-500 mt-3">พรีวิวอัตราส่วน 2:3 ซิงค์ตำแหน่งกับไฟล์ PNG 840×1260</p>
+      </div>
+    </section>
+
+    <!-- TAB: ORG CHART -->
+    <section id="tab-org" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 class="text-lg font-semibold text-white">ผังองค์กร (Org Chart)</h2>
+        <div class="flex gap-1.5 text-xs">
+          <button data-orgview="cards" class="org-view-btn px-3 py-1.5 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40">การ์ดแยกสาย</button>
+          <button data-orgview="table" class="org-view-btn px-3 py-1.5 rounded-lg bg-slate-900 text-slate-300 border border-slate-700">ตารางรายชื่อ</button>
+          <button data-orgview="tree" class="org-view-btn px-3 py-1.5 rounded-lg bg-slate-900 text-slate-300 border border-slate-700">ผังต้นไม้</button>
+        </div>
+      </div>
+      <div id="orgContent"></div>
+    </section>
+
+    <!-- TAB: LEADERBOARD -->
+    <section id="tab-rank" class="hidden space-y-4">
+      <h2 class="text-lg font-semibold text-white">จัดอันดับสมาชิกตามค่า OVR (Leaderboard)</h2>
+      <div id="rankList" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- TAB: GLOSSARY -->
+    <section id="tab-glossary" class="hidden space-y-6">
+      <h2 class="text-lg font-semibold text-white">พจนานุกรมคำย่อทั้งหมดในระบบ (Glossary)</h2>
+      <div id="glossaryContent" class="grid md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- TAB: CONFIG -->
+    <section id="tab-config" class="hidden max-w-2xl space-y-5">
+      <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-5 space-y-4">
+        <h2 class="text-lg font-semibold text-white">ตั้งค่าหน่วย (White-Label Unit Config)</h2>
+        <div>
+          <label class="text-xs text-slate-400">ชื่อหน่วย (Unit Name)</label>
+          <input id="cfgName" type="text" class="mt-1 w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="text-xs text-slate-400">คำโปรย / ชื่อรอง (Subtitle)</label>
+          <input id="cfgSub" type="text" class="mt-1 w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+        </div>
+        <button id="saveCfgBtn" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-sm">บันทึกค่าตั้งค่าหน่วย</button>
+      </div>
+
+      <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-5 space-y-3">
+        <h3 class="font-semibold text-white text-sm">สำรอง / กู้คืนข้อมูล (JSON Backup)</h3>
+        <div class="flex flex-wrap gap-2">
+          <button id="exportJsonBtn" class="px-4 py-2 rounded-xl bg-sky-500/20 text-sky-300 border border-sky-500/40 text-sm">Export JSON</button>
+          <label class="px-4 py-2 rounded-xl bg-slate-800 text-slate-200 border border-slate-700 text-sm cursor-pointer">
+            Import JSON
+            <input id="importJsonFile" type="file" accept=".json" class="hidden" />
+          </label>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- PNG Preview Modal -->
+  <div id="pngModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-semibold text-white text-sm">พรีวิวไฟล์ PNG (840×1260)</h3>
+        <button id="closePngModal" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+      <div class="rounded-xl overflow-hidden border border-slate-800 bg-slate-950 flex justify-center">
+        <img id="pngPreviewImg" class="max-h-[65vh] w-auto" alt="PNG Preview" />
+      </div>
+      <a id="downloadPngLink" download="ptk-card.png" class="block text-center w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-sm">ดาวน์โหลดไฟล์ PNG</a>
+    </div>
+  </div>
+
+  <!-- Inspect Modal -->
+  <div id="inspectModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full p-5 relative">
+      <button id="closeInspectModal" class="absolute top-3 right-4 text-slate-400 hover:text-white text-lg">✕</button>
+      <div id="inspectBody" class="grid md:grid-cols-2 gap-5"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-semibold text-sm shadow-xl"></div>
+
+  <script>
+    const SUPABASE_CONFIG = {
+      url: 'https://yzndessuwsgwtcnipqeo.supabase.co',
+      publishableKey: 'sb_publishable_Yc-gE5DcKqKlaJHVc4ziwg_ZJzWRcGl',
+      bucket: 'avatars'
+    };
+
+    const sb = window.supabase
+      ? window.supabase.createClient(SUPABASE_CONFIG.url, SUPABASE_CONFIG.publishableKey)
+      : null;
+
+    const DICT = {
+      roles: {
+        CMD: 'ผู้บังคับบัญชา (Commander)',
+        IC: 'ผู้บัญชาการเหตุการณ์ (Incident Commander)',
+        INS: 'ผู้ฝึกสอน / ครูฝึก (Instructor)',
+        MED: 'ปฏิบัติการการแพทย์ฉุกเฉิน (Medical)',
+        RES: 'ปฏิบัติการกู้ภัย (Rescue)',
+        DRV: 'พนักงานขับรถฉุกเฉิน (Driver)',
+        COM: 'สื่อสารและประสานงาน (Communications)',
+        LOG: 'พลาธิการ / ส่งกำลังบำรุง (Logistics)',
+        SAF: 'เจ้าหน้าที่ความปลอดภัย (Safety Officer)'
+      },
+      certs: {
+        'Paramedic': 'นักปฏิบัติการฉุกเฉินการแพทย์ (ระดับสูง)',
+        'EMT-B': 'พนักงานฉุกเฉินการแพทย์ระดับพื้นฐาน',
+        'AEMT': 'พนักงานฉุกเฉินการแพทย์ระดับกลาง',
+        'EMR': 'อาสาสมัครฉุกเฉินการแพทย์ (ระดับต้น)',
+        'ACLS Provider': 'การช่วยชีวิตขั้นสูงในผู้ใหญ่',
+        'PHTLS': 'การดูแลผู้บาดเจ็บก่อนถึงโรงพยาบาล',
+        'ITLS': 'การช่วยชีวิตผู้บาดเจ็บฉุกเฉินนานาชาติ',
+        'ROPE-1': 'กู้ภัยทางสูงด้วยเชือกระดับ 1',
+        'SWIFT': 'กู้ภัยทางน้ำและกระแสน้ำเชี่ยว',
+        'HAZ-OP': 'ปฏิบัติการตอบโต้สารเคมีอันตราย'
+      },
+      divisions: {
+        'EMS': 'สายงานการแพทย์ฉุกเฉิน',
+        'ROPE & USAR': 'กู้ภัยทางสูงและอาคารถล่ม',
+        'RESCUE & FIRE': 'กู้ภัยและดับเพลิง',
+        'WATER': 'กู้ภัยทางน้ำ',
+        'HAZMAT': 'สารเคมีและวัตถุอันตราย',
+        'K9': 'สุนัขกู้ภัยค้นหาผู้ประสบภัย'
+      },
+      stats: {
+        stat_med: { label: 'MED', desc: 'ทักษะการแพทย์ฉุกเฉินและปฐมพยาบาล' },
+        stat_res: { label: 'RES', desc: 'ทักษะกู้ภัย เครื่องมือ และการเข้าถึงพื้นที่' },
+        stat_phy: { label: 'PHY', desc: 'ความแข็งแรงและความทนทานของร่างกาย' },
+        stat_spd: { label: 'SPD', desc: 'ความคล่องตัวและความเร็วในการตอบสนอง' },
+        stat_dec: { label: 'DEC', desc: 'การตัดสินใจภายใต้ภาวะกดดัน' },
+        stat_com: { label: 'COM', desc: 'การสื่อสารและการทำงานเป็นทีม' }
+      }
+    };
+
+    const RANK_PRESETS = [
+      'ผู้บังคับบัญชาหน่วย', 'หัวหน้าชุดปฏิบัติการ', 'รองหัวหน้าชุด',
+      'พนักงานฉุกเฉินการแพทย์', 'เจ้าหน้าที่กู้ภัย', 'อาสาสมัครกู้ภัย',
+      'ผู้ฝึกสอน', 'นักสื่อสาร'
+    ];
+    const MBTI_LIST = ['INTJ','INTP','ENTJ','ENTP','INFJ','INFP','ENFJ','ENFP','ISTJ','ISFJ','ESTJ','ESFJ','ISTP','ISFP','ESTP','ESFP'];
+
+    let state = {
+      isAdmin: true,
+      filterStatus: 'active',
+      orgView: 'cards',
+      unitConfig: { unit_name: 'PTK MS', unit_subtitle: 'EMS & Rescue Unit' },
+      members: [],
+      selectedId: null
+    };
+
+    const defaultSample = () => ([{
+      id: 'PTKMS-6001',
+      name: 'SUPHAKIT',
+      title: 'หัวหน้าชุดปฏิบัติการ',
+      primary_role: 'MED',
+      primary_div: 'EMS',
+      blood_type: 'O+',
+      mbti: 'ENTJ',
+      warp_zone: 'IG : suphakit.ice',
+      status: 'active',
+      stat_med: 92, stat_res: 88, stat_phy: 86, stat_spd: 89, stat_dec: 94, stat_com: 91,
+      roles: ['CMD','IC','MED'],
+      certs: ['Paramedic','ACLS Provider','PHTLS'],
+      divisions: ['EMS'],
+      photo_url: '',
+      photo_fit: 'cover',
+      photo_zoom: 100,
+      photo_x: 50,
+      photo_y: 25
+    }]);
+
+    function showToast(msg, isErr = false) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = `fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl font-semibold text-sm shadow-xl ${isErr ? 'bg-rose-500 text-white' : 'bg-emerald-500 text-slate-950'}`;
+      setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    function calcOvr(m) {
+      const sum = (+m.stat_med||0)+(+m.stat_res||0)+(+m.stat_phy||0)+(+m.stat_spd||0)+(+m.stat_dec||0)+(+m.stat_com||0);
+      return Math.round(sum / 6);
+    }
+
+    function tierClass(ovr) {
+      if (ovr >= 88) return 'tier-s';
+      if (ovr >= 78) return 'tier-a';
+      if (ovr >= 68) return 'tier-b';
+      return 'tier-c';
+    }
+
+    function makeTooltip(text) {
+      return `<span class="tooltip-wrap" tabindex="0"><span class="tooltip-btn">?</span><span class="tooltip-box">${text}</span></span>`;
+    }
+
+    function setCloudBadge(online, text) {
+      const b = document.getElementById('cloudBadge');
+      b.textContent = text;
+      b.className = online
+        ? 'text-xs px-2.5 py-1 rounded-full border border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
+        : 'text-xs px-2.5 py-1 rounded-full border border-amber-500/40 bg-amber-500/10 text-amber-300';
+    }
+
+    async function loadCloudData() {
+      try {
+        if (!sb) throw new Error('no supabase');
+        const [{ data: cfg }, { data: mems, error }] = await Promise.all([
+          sb.from('unit_config').select('*').eq('id', 1).maybeSingle(),
+          sb.from('members').select('*').order('updated_at', { ascending: false })
+        ]);
+        if (error) throw error;
+        if (cfg) state.unitConfig = cfg;
+        state.members = (mems && mems.length) ? mems : defaultSample();
+        setCloudBadge(true, 'Cloud Connected (Supabase)');
+      } catch (e) {
+        const local = localStorage.getItem('ptk_members_v32');
+        state.members = local ? JSON.parse(local) : defaultSample();
+        setCloudBadge(false, 'Offline / Local Mode');
+      }
+      state.selectedId = state.members[0]?.id || null;
+      applyUnitConfigUI();
+      renderAll();
+    }
+
+    function applyUnitConfigUI() {
+      document.getElementById('hdrUnitName').textContent = state.unitConfig.unit_name || 'PTK MS';
+      document.getElementById('hdrUnitSub').textContent = `${state.unitConfig.unit_subtitle || 'EMS & Rescue Unit'} • v3.2`;
+      document.getElementById('cfgName').value = state.unitConfig.unit_name || 'PTK MS';
+      document.getElementById('cfgSub').value = state.unitConfig.unit_subtitle || 'EMS & Rescue Unit';
+    }
+
+    function initStaticControls() {
+      // Rank Presets
+      const rp = document.getElementById('rankPresets');
+      rp.innerHTML = RANK_PRESETS.map(r => `<button type="button" data-rank="${r}" class="text-[11px] px-2.5 py-1 rounded-full border border-slate-700 bg-slate-950 hover:border-amber-500/60 text-slate-300 transition">${r}</button>`).join('');
+      rp.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('fTitle').value = btn.dataset.rank;
+          syncFormToPreview();
+        });
+      });
+
+      // Selects
+      document.getElementById('fPrimaryRole').innerHTML = Object.keys(DICT.roles).map(k => `<option value="${k}">${k}</option>`).join('');
+      document.getElementById('fPrimaryDiv').innerHTML = Object.keys(DICT.divisions).map(k => `<option value="${k}">${k}</option>`).join('');
+      document.getElementById('fMbti').innerHTML = MBTI_LIST.map(m => `<option value="${m}">${m}</option>`).join('');
+
+      // 6 Stat Sliders
+      const sc = document.getElementById('statsContainer');
+      sc.innerHTML = Object.entries(DICT.stats).map(([key, info]) => `
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2.5">
+          <div class="flex items-center justify-between text-xs mb-1">
+            <span class="font-semibold text-slate-200 flex items-center">${info.label}${makeTooltip(info.desc)}</span>
+            <span id="lbl_${key}" class="font-cond text-base text-amber-400">75</span>
+          </div>
+          <input id="f_${key}" type="range" min="40" max="99" value="75" class="w-full" />
+        </div>
+      `).join('');
+
+      // Multi-select chips
+      const renderChips = (elId, obj, cls) => {
+        document.getElementById(elId).innerHTML = Object.entries(obj).map(([k, desc]) => `
+          <label class="${cls} cursor-pointer inline-flex items-center px-2.5 py-1 rounded-full border border-slate-700 bg-slate-950 text-xs text-slate-300 transition">
+            <input type="checkbox" value="${k}" class="hidden" />
+            <span>${k}</span>${makeTooltip(desc)}
+          </label>
+        `).join('');
+      };
+      renderChips('rolesChips', DICT.roles, 'chip-role');
+      renderChips('certsChips', DICT.certs, 'chip-cert');
+      renderChips('divsChips', DICT.divisions, 'chip-div');
+
+      // Bind live updates
+      document.querySelectorAll('#tab-builder input, #tab-builder select').forEach(el => {
+        el.addEventListener('input', syncFormToPreview);
+        el.addEventListener('change', syncFormToPreview);
+      });
+    }
+
+    function getCurrentMemberObj() {
+      const getChecked = (sel) => [...document.querySelectorAll(`${sel} input:checked`)].map(i => i.value);
+      return {
+        id: document.getElementById('fId').value.trim() || 'PTK-NEW',
+        name: document.getElementById('fName').value.trim() || 'UNNAMED',
+        title: document.getElementById('fTitle').value.trim(),
+        primary_role: document.getElementById('fPrimaryRole').value,
+        primary_div: document.getElementById('fPrimaryDiv').value,
+        blood_type: document.getElementById('fBlood').value,
+        mbti: document.getElementById('fMbti').value,
+        warp_zone: document.getElementById('fWarp').value.trim(),
+        status: (state.members.find(m => m.id === state.selectedId)?.status) || 'active',
+        stat_med: +document.getElementById('f_stat_med').value,
+        stat_res: +document.getElementById('f_stat_res').value,
+        stat_phy: +document.getElementById('f_stat_phy').value,
+        stat_spd: +document.getElementById('f_stat_spd').value,
+        stat_dec: +document.getElementById('f_stat_dec').value,
+        stat_com: +document.getElementById('f_stat_com').value,
+        roles: getChecked('#rolesChips'),
+        certs: getChecked('#certsChips'),
+        divisions: getChecked('#divsChips'),
+        photo_url: document.getElementById('fPhotoUrl').value.trim(),
+        photo_fit: currentPhotoFit,
+        photo_zoom: +document.getElementById('fZoom').value,
+        photo_x: +document.getElementById('fX').value,
+        photo_y: +document.getElementById('fY').value
+      };
+    }
+
+    let currentPhotoFit = 'cover';
+
+    function setPhotoFitUI(fit) {
+      currentPhotoFit = fit === 'contain' ? 'contain' : 'cover';
+      const cBtn = document.getElementById('fitCoverBtn');
+      const tBtn = document.getElementById('fitContainBtn');
+      if (currentPhotoFit === 'cover') {
+        cBtn.className = 'text-xs px-2.5 py-1 rounded-lg bg-sky-500 text-slate-950 font-semibold';
+        tBtn.className = 'text-xs px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 border border-slate-700';
+      } else {
+        tBtn.className = 'text-xs px-2.5 py-1 rounded-lg bg-sky-500 text-slate-950 font-semibold';
+        cBtn.className = 'text-xs px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 border border-slate-700';
+      }
+      syncFormToPreview();
+    }
+
+    function loadMemberToForm(m) {
+      if (!m) return;
+      state.selectedId = m.id;
+      document.getElementById('fId').value = m.id || '';
+      document.getElementById('fName').value = m.name || '';
+      document.getElementById('fTitle').value = m.title || '';
+      document.getElementById('fPrimaryRole').value = m.primary_role || 'MED';
+      document.getElementById('fPrimaryDiv').value = m.primary_div || 'EMS';
+      document.getElementById('fBlood').value = m.blood_type || 'ไม่ระบุ';
+      document.getElementById('fMbti').value = m.mbti || 'ISTP';
+      document.getElementById('fWarp').value = m.warp_zone || '';
+      document.getElementById('fPhotoUrl').value = m.photo_url || '';
+      document.getElementById('fZoom').value = m.photo_zoom ?? 100;
+      document.getElementById('fX').value = m.photo_x ?? 50;
+      document.getElementById('fY').value = m.photo_y ?? 25;
+      ['stat_med','stat_res','stat_phy','stat_spd','stat_dec','stat_com'].forEach(k => {
+        document.getElementById(`f_${k}`).value = m[k] ?? 75;
+      });
+      const setChecked = (sel, arr = []) => {
+        document.querySelectorAll(`${sel} label`).forEach(lbl => {
+          const inp = lbl.querySelector('input');
+          inp.checked = arr.includes(inp.value);
+          lbl.classList.toggle('chip-active', inp.checked);
+        });
+      };
+      setChecked('#rolesChips', m.roles || []);
+      setChecked('#certsChips', m.certs || []);
+      setChecked('#divsChips', m.divisions || []);
+      document.getElementById('archiveBtn').textContent = m.status === 'inactive' ? 'คืนสถานะประจำการ' : 'ย้ายเข้าคลังเก็บ';
+      setPhotoFitUI(m.photo_fit || 'cover');
+      syncFormToPreview();
+    }
+
+    function syncFormToPreview() {
+      const m = getCurrentMemberObj();
+      // Update chip visuals
+      document.querySelectorAll('#rolesChips label, #certsChips label, #divsChips label').forEach(lbl => {
+        lbl.classList.toggle('chip-active', lbl.querySelector('input').checked);
+      });
+      // Labels
+      document.getElementById('lblZoom').textContent = `${m.photo_zoom}%`;
+      document.getElementById('lblX').textContent = `${m.photo_x}%`;
+      document.getElementById('lblY').textContent = `${m.photo_y}%`;
+      ['stat_med','stat_res','stat_phy','stat_spd','stat_dec','stat_com'].forEach(k => {
+        document.getElementById(`lbl_${k}`).textContent = m[k];
+      });
+
+      const ovr = calcOvr(m);
+      document.getElementById('formOvrBadge').textContent = `OVR ${ovr}`;
+      document.getElementById('pvOvr').textContent = ovr;
+      document.getElementById('pvRoleBadge').textContent = m.primary_role;
+      document.getElementById('pvDivBadge').textContent = m.primary_div;
+      document.getElementById('pvId').textContent = m.id;
+      document.getElementById('pvName').textContent = m.name;
+      document.getElementById('pvTitle').textContent = m.title || '-';
+      document.getElementById('pvMbti').textContent = m.mbti;
+      document.getElementById('pvWarp').textContent = m.warp_zone;
+
+      const card = document.getElementById('liveCard');
+      card.className = `w-full max-w-[380px] aspect-[2/3] rounded-3xl overflow-hidden bg-[#0b1120] border-2 relative flex flex-col select-none ${tierClass(ovr)}`;
+
+      const img = document.getElementById('pvPhoto');
+      if (m.photo_url) {
+        img.src = m.photo_url;
+        img.style.display = 'block';
+        img.style.objectFit = m.photo_fit;
+        img.style.objectPosition = `${m.photo_x}% ${m.photo_y}%`;
+        img.style.transform = `scale(${m.photo_zoom / 100})`;
+      } else {
+        img.style.display = 'none';
+      }
+
+      document.getElementById('pvStats').innerHTML = Object.entries(DICT.stats).map(([k, info]) => `
+        <div class="bg-slate-900/90 border border-slate-800 rounded-lg py-1">
+          <div class="text-[9px] text-slate-400">${info.label}</div>
+          <div class="font-cond font-bold text-lg text-white leading-tight">${m[k]}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderMemberChips() {
+      const list = state.members.filter(m => (m.status || 'active') === state.filterStatus);
+      const wrap = document.getElementById('memberChips');
+      if (!list.length) {
+        wrap.innerHTML = `<span class="text-xs text-slate-500">ไม่มีรายการในหมวดนี้</span>`;
+        return;
+      }
+      wrap.innerHTML = list.map(m => `
+        <button data-id="${m.id}" class="text-xs px-3 py-1.5 rounded-xl border transition ${m.id === state.selectedId ? 'bg-amber-500/20 border-amber-500 text-amber-200' : 'bg-slate-950 border-slate-700 text-slate-300 hover:border-slate-500'}">
+          ${m.id} • ${m.name}
+        </button>
+      `).join('');
+      wrap.querySelectorAll('button').forEach(b => {
+        b.addEventListener('click', () => {
+          const found = state.members.find(x => x.id === b.dataset.id);
+          loadMemberToForm(found);
+          renderMemberChips();
+        });
+      });
+    }
+
+    function renderOrg() {
+      const active = state.members.filter(m => (m.status || 'active') === 'active');
+      const box = document.getElementById('orgContent');
+      if (state.orgView === 'table') {
+        box.innerHTML = `
+          <div class="overflow-x-auto bg-slate-900/70 border border-slate-800 rounded-2xl">
+            <table class="w-full text-sm text-left">
+              <thead class="text-xs text-slate-400 border-b border-slate-800">
+                <tr><th class="p-3">รหัส</th><th class="p-3">ชื่อ</th><th class="p-3">ตำแหน่ง</th><th class="p-3">สายงาน</th><th class="p-3">OVR</th></tr>
+              </thead>
+              <tbody>${active.map(m => `
+                <tr data-inspect="${m.id}" class="border-b border-slate-800/60 hover:bg-slate-800/50 cursor-pointer">
+                  <td class="p-3 font-cond">${m.id}</td><td class="p-3 text-white">${m.name}</td><td class="p-3">${m.title||'-'}</td>
+                  <td class="p-3">${m.primary_div}</td><td class="p-3 text-amber-400 font-bold">${calcOvr(m)}</td>
+                </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>`;
+      } else if (state.orgView === 'tree') {
+        const grouped = {};
+        active.forEach(m => { (grouped[m.primary_div] ||= []).push(m); });
+        box.innerHTML = Object.entries(grouped).map(([div, arr]) => `
+          <div class="mb-4 bg-slate-900/60 border border-slate-800 rounded-2xl p-4">
+            <div class="text-xs font-semibold text-amber-400 mb-3">${div} (${arr.length})</div>
+            <div class="flex flex-wrap gap-3">
+              ${arr.map(m => `<button data-inspect="${m.id}" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 hover:border-amber-500 text-left">
+                <div class="text-sm font-semibold text-white">${m.name}</div>
+                <div class="text-[11px] text-slate-400">${m.title||m.primary_role} • OVR ${calcOvr(m)}</div>
+              </button>`).join('')}
+            </div>
+          </div>`).join('');
+      } else {
+        box.innerHTML = `<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">${active.map(m => `
+          <button data-inspect="${m.id}" class="text-left bg-slate-900/70 border border-slate-800 hover:border-amber-500/60 rounded-2xl p-4 transition">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs text-slate-400 font-cond">${m.id}</span>
+              <span class="text-xs px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-cond">OVR ${calcOvr(m)}</span>
+            </div>
+            <div class="font-semibold text-white">${m.name}</div>
+            <div class="text-xs text-amber-300/90">${m.title || '-'}</div>
+            <div class="text-[11px] text-slate-400 mt-2">${m.primary_div} • ${m.primary_role}</div>
+          </button>`).join('')}</div>`;
+      }
+      box.querySelectorAll('[data-inspect]').forEach(el => {
+        el.addEventListener('click', () => openInspect(el.dataset.inspect));
+      });
+    }
+
+    function renderRank() {
+      const sorted = [...state.members].filter(m => (m.status || 'active') === 'active').sort((a,b) => calcOvr(b) - calcOvr(a));
+      document.getElementById('rankList').innerHTML = sorted.map((m, i) => `
+        <button data-inspect="${m.id}" class="text-left bg-slate-900/70 border border-slate-800 hover:border-amber-500/60 rounded-2xl p-4 flex items-center gap-3">
+          <div class="font-cond font-extrabold text-3xl text-amber-400 w-10 text-center">#${i+1}</div>
+          <div class="flex-1">
+            <div class="font-semibold text-white">${m.name}</div>
+            <div class="text-xs text-slate-400">${m.title||m.primary_role} • ${m.primary_div}</div>
+          </div>
+          <div class="font-cond font-bold text-2xl text-white">${calcOvr(m)}</div>
+        </button>`).join('');
+      document.querySelectorAll('#rankList [data-inspect]').forEach(el => el.addEventListener('click', () => openInspect(el.dataset.inspect)));
+    }
+
+    function renderGlossary() {
+      const block = (title, obj) => `
+        <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4">
+          <h3 class="font-semibold text-amber-400 text-sm mb-3">${title}</h3>
+          <div class="space-y-2 text-xs">
+            ${Object.entries(obj).map(([k, v]) => `<div class="flex justify-between gap-2 border-b border-slate-800/70 pb-1.5"><span class="font-semibold text-white">${k}</span><span class="text-slate-300 text-right">${typeof v === 'string' ? v : v.desc}</span></div>`).join('')}
+          </div>
+        </div>`;
+      document.getElementById('glossaryContent').innerHTML =
+        block('บทบาท (Roles)', DICT.roles) +
+        block('สายงาน (Divisions)', DICT.divisions) +
+        block('วุฒิบัตร (Certifications)', DICT.certs) +
+        block('ค่าพลัง 6 ด้าน (Stats)', DICT.stats);
+    }
+
+    function openInspect(id) {
+      const m = state.members.find(x => x.id === id);
+      if (!m) return;
+      document.getElementById('inspectBody').innerHTML = `
+        <div class="rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 aspect-[2/3] flex items-center justify-center">
+          ${m.photo_url ? `<img src="${m.photo_url}" class="w-full h-full object-cover" crossorigin="anonymous" />` : `<span class="text-slate-600 text-sm">ไม่มีรูปโปรไฟล์</span>`}
+        </div>
+        <div class="space-y-2 text-sm">
+          <div class="text-xs text-slate-400 font-cond">${m.id}</div>
+          <h3 class="text-2xl font-bold text-white">${m.name}</h3>
+          <p class="text-amber-300 text-xs">${m.title || '-'}</p>
+          <div class="pt-2 border-t border-slate-800 text-xs space-y-1">
+            <div><span class="text-slate-400">OVR:</span> <b class="text-amber-400">${calcOvr(m)}</b></div>
+            <div><span class="text-slate-400">สายงานหลัก:</span> ${m.primary_div}</div>
+            <div><span class="text-slate-400">กรุ๊ปเลือด:</span> ${m.blood_type || 'ไม่ระบุ'}</div>
+            <div><span class="text-slate-400">MBTI:</span> ${m.mbti || '-'}</div>
+            <div><span class="text-slate-400">Warp Zone:</span> ${m.warp_zone || '-'}</div>
+            <div><span class="text-slate-400">วุฒิบัตร:</span> ${(m.certs || []).join(', ') || '-'}</div>
+          </div>
+        </div>`;
+      document.getElementById('inspectModal').classList.remove('hidden');
+    }
+
+    function renderAll() {
+      renderMemberChips();
+      loadMemberToForm(state.members.find(m => m.id === state.selectedId) || state.members[0]);
+      renderOrg();
+      renderRank();
+      renderGlossary();
+    }
+
+    async function saveCurrentMember() {
+      const m = getCurrentMemberObj();
+      m.updated_at = new Date().toISOString();
+      const idx = state.members.findIndex(x => x.id === m.id);
+      if (idx >= 0) state.members[idx] = m; else state.members.unshift(m);
+      state.selectedId = m.id;
+      localStorage.setItem('ptk_members_v32', JSON.stringify(state.members));
+      try {
+        if (sb) {
+          const { error } = await sb.from('members').upsert(m, { onConflict: 'id' });
+          if (error) throw error;
+          showToast('บันทึกขึ้นคลาวด์ Supabase สำเร็จ');
+        } else {
+          showToast('บันทึกในเครื่องแล้ว (Offline)');
+        }
+      } catch (e) {
+        showToast('บันทึกในเครื่องแล้ว (คลาวด์ขัดข้อง)', true);
+      }
+      renderMemberChips(); renderOrg(); renderRank();
+    }
+
+    async function exportPng840() {
+      await saveCurrentMember();
+      const m = getCurrentMemberObj();
+      const canvas = document.createElement('canvas');
+      canvas.width = 840; canvas.height = 1260;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#0b1120';
+      ctx.fillRect(0, 0, 840, 1260);
+
+      if (m.photo_url) {
+        try {
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = m.photo_url; });
+          const areaH = 700;
+          const scaleBase = m.photo_fit === 'contain'
+            ? Math.min(840 / img.width, areaH / img.height)
+            : Math.max(840 / img.width, areaH / img.height);
+          const sc = scaleBase * (m.photo_zoom / 100);
+          const dw = img.width * sc, dh = img.height * sc;
+          const dx = (840 - dw) * (m.photo_x / 100);
+          const dy = (areaH - dh) * (m.photo_y / 100);
+          ctx.save(); ctx.beginPath(); ctx.rect(0, 0, 840, areaH); ctx.clip();
+          ctx.drawImage(img, dx, dy, dw, dh);
+          ctx.restore();
+        } catch (e) {}
+      }
+      const g = ctx.createLinearGradient(0, 380, 0, 720);
+      g.addColorStop(0, 'rgba(11,17,32,0)'); g.addColorStop(1, '#0b1120');
+      ctx.fillStyle = g; ctx.fillRect(0, 380, 840, 340);
+
+      ctx.fillStyle = '#f59e0b'; ctx.font = 'bold 92px Barlow Condensed, sans-serif';
+      ctx.fillText(String(calcOvr(m)), 54, 118);
+      ctx.fillStyle = '#e2e8f0'; ctx.font = '600 28px Kanit, sans-serif';
+      ctx.fillText(m.primary_role, 56, 152);
+      ctx.textAlign = 'right';
+      ctx.fillText(m.primary_div, 786, 78);
+      ctx.font = '24px Barlow Condensed, sans-serif';
+      ctx.fillText(m.id, 786, 112);
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 74px Barlow Condensed, sans-serif';
+      ctx.fillText(m.name, 420, 770);
+      ctx.fillStyle = '#fcd34d'; ctx.font = '500 30px Kanit, sans-serif';
+      ctx.fillText(m.title || '', 420, 818);
+
+      const entries = Object.entries(DICT.stats);
+      entries.forEach(([k, info], i) => {
+        const col = i % 3, row = Math.floor(i / 3);
+        const x = 60 + col * 246, y = 870 + row * 125;
+        ctx.fillStyle = '#0f172a'; ctx.fillRect(x, y, 224, 102);
+        ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2; ctx.strokeRect(x, y, 224, 102);
+        ctx.fillStyle = '#94a3b8'; ctx.font = '22px Kanit, sans-serif'; ctx.fillText(info.label, x + 112, y + 36);
+        ctx.fillStyle = '#ffffff'; ctx.font = 'bold 46px Barlow Condensed, sans-serif'; ctx.fillText(String(m[k]), x + 112, y + 84);
+      });
+
+      ctx.fillStyle = '#cbd5e1'; ctx.font = '26px Kanit, sans-serif';
+      ctx.textAlign = 'left'; ctx.fillText(m.mbti || '', 60, 1205);
+      ctx.textAlign = 'right'; ctx.fillStyle = '#fde68a'; ctx.fillText(m.warp_zone || '', 780, 1205);
+
+      const url = canvas.toDataURL('image/png');
+      document.getElementById('pngPreviewImg').src = url;
+      document.getElementById('downloadPngLink').href = url;
+      document.getElementById('downloadPngLink').download = `${m.id}.png`;
+      document.getElementById('pngModal').classList.remove('hidden');
+    }
+
+    // Event Bindings
+    document.querySelectorAll('.nav-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav-tab').forEach(b => b.className = 'nav-tab px-3.5 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800/70 whitespace-nowrap');
+        btn.className = 'nav-tab px-3.5 py-1.5 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40 whitespace-nowrap';
+        ['builder','org','rank','glossary','config'].forEach(t => document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== btn.dataset.tab));
+      });
+    });
+
+    document.querySelectorAll('.org-view-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.orgView = btn.dataset.orgview;
+        document.querySelectorAll('.org-view-btn').forEach(b => b.className = 'org-view-btn px-3 py-1.5 rounded-lg bg-slate-900 text-slate-300 border border-slate-700');
+        btn.className = 'org-view-btn px-3 py-1.5 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40';
+        renderOrg();
+      });
+    });
+
+    document.getElementById('fitCoverBtn').onclick = () => setPhotoFitUI('cover');
+    document.getElementById('fitContainBtn').onclick = () => setPhotoFitUI('contain');
+    document.getElementById('resetPhotoBtn').onclick = () => {
+      document.getElementById('fZoom').value = 100;
+      document.getElementById('fX').value = 50;
+      document.getElementById('fY').value = 25;
+      syncFormToPreview();
+    };
+
+    document.getElementById('fPhotoFile').addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const memberId = document.getElementById('fId').value.trim() || 'PTK-TEMP';
+      try {
+        if (!sb) throw new Error('offline');
+        const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
+        const path = `${memberId}/${Date.now()}.${ext}`;
+        const { error } = await sb.storage.from(SUPABASE_CONFIG.bucket).upload(path, file, { upsert: true });
+        if (error) throw error;
+        const { data } = sb.storage.from(SUPABASE_CONFIG.bucket).getPublicUrl(path);
+        document.getElementById('fPhotoUrl').value = data.publicUrl;
+        syncFormToPreview();
+        showToast('อัปโหลดรูปขึ้น Supabase Storage สำเร็จ');
+      } catch (err) {
+        const reader = new FileReader();
+        reader.onload = () => { document.getElementById('fPhotoUrl').value = reader.result; syncFormToPreview(); };
+        reader.readAsDataURL(file);
+        showToast('ใช้รูปในเครื่องชั่วคราว (เช็ก RLS Bucket avatars)', true);
+      }
+    });
+
+    document.getElementById('saveBtn').onclick = saveCurrentMember;
+    document.getElementById('exportPngBtn').onclick = exportPng840;
+    document.getElementById('closePngModal').onclick = () => document.getElementById('pngModal').classList.add('hidden');
+    document.getElementById('closeInspectModal').onclick = () => document.getElementById('inspectModal').classList.add('hidden');
+
+    document.getElementById('newMemberBtn').onclick = () => {
+      const m = { id: `PTK-${Math.floor(1000+Math.random()*8999)}`, name: 'NEW MEMBER', title: '', primary_role: 'MED', primary_div: 'EMS', blood_type: 'ไม่ระบุ', mbti: 'ISTP', warp_zone: '', status: 'active', stat_med: 75, stat_res: 75, stat_phy: 75, stat_spd: 75, stat_dec: 75, stat_com: 75, roles: [], certs: [], divisions: ['EMS'], photo_url: '', photo_fit: 'cover', photo_zoom: 100, photo_x: 50, photo_y: 25 };
+      state.members.unshift(m);
+      loadMemberToForm(m);
+      renderMemberChips();
+    };
+
+    document.getElementById('filterActiveBtn').onclick = () => { state.filterStatus = 'active'; renderMemberChips(); };
+    document.getElementById('filterInactiveBtn').onclick = () => { state.filterStatus = 'inactive'; renderMemberChips(); };
+
+    document.getElementById('archiveBtn').onclick = async () => {
+      const cur = state.members.find(m => m.id === state.selectedId);
+      if (!cur) return;
+      const next = cur.status === 'inactive' ? 'active' : 'inactive';
+      if (!confirm(next === 'inactive' ? `ต้องการย้าย ${cur.name} เข้าคลังเก็บ (Archive) หรือไม่?` : `ต้องการคืนสถานะประจำการให้ ${cur.name} หรือไม่?`)) return;
+      cur.status = next;
+      if (sb) await sb.from('members').update({ status: next }).eq('id', cur.id);
+      showToast('อัปเดตสถานะแล้ว');
+      renderAll();
+    };
+
+    document.getElementById('deleteBtn').onclick = async () => {
+      const cur = state.members.find(m => m.id === state.selectedId);
+      if (!cur || !confirm(`ยืนยันการลบ ${cur.name} (${cur.id}) ถาวรหรือไม่?`)) return;
+      state.members = state.members.filter(m => m.id !== cur.id);
+      if (sb) await sb.from('members').delete().eq('id', cur.id);
+      state.selectedId = state.members[0]?.id || null;
+      showToast('ลบสมาชิกแล้ว');
+      renderAll();
+    };
+
+    document.getElementById('saveCfgBtn').onclick = async () => {
+      state.unitConfig.unit_name = document.getElementById('cfgName').value.trim() || 'PTK MS';
+      state.unitConfig.unit_subtitle = document.getElementById('cfgSub').value.trim() || 'EMS & Rescue Unit';
+      if (sb) await sb.from('unit_config').upsert({ id: 1, ...state.unitConfig, updated_at: new Date().toISOString() });
+      applyUnitConfigUI();
+      showToast('บันทึกตั้งค่าหน่วยแล้ว');
+    };
+
+    document.getElementById('exportJsonBtn').onclick = () => {
+      const blob = new Blob([JSON.stringify({ unitConfig: state.unitConfig, members: state.members }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'ptk-ms-backup.json'; a.click();
+    };
+
+    document.getElementById('importJsonFile').addEventListener('change', (e) => {
+      const file = e.target.files?.[0]; if (!file) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const data = JSON.parse(r.result);
+          if (Array.isArray(data.members)) state.members = data.members;
+          if (data.unitConfig) state.unitConfig = data.unitConfig;
+          applyUnitConfigUI(); renderAll();
+          showToast('นำเข้าข้อมูล JSON สำเร็จ');
+        } catch { showToast('ไฟล์ JSON ไม่ถูกต้อง', true); }
+      };
+      r.readAsText(file);
+    });
+
+    document.getElementById('modeToggleBtn').onclick = () => {
+      state.isAdmin = !state.isAdmin;
+      document.getElementById('modeToggleBtn').innerHTML = `โหมด: <span class="${state.isAdmin ? 'text-amber-400' : 'text-emerald-400'} font-semibold">${state.isAdmin ? 'Admin' : 'Member'}</span>`;
+    };
+
+    initStaticControls();
+    loadCloudData();
+  </script>
+</body>
+</html>
