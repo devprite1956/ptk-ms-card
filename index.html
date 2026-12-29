@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PTK MS v3.2 — EMS & Rescue Unit Profile Builder</title>
+  <title>PTK MS — EMS & Rescue Unit Profile Builder</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -38,14 +38,13 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- Header -->
   <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur">
     <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/40 flex items-center justify-center font-cond font-bold text-amber-400 text-xl">P</div>
         <div>
           <h1 id="hdrUnitName" class="font-cond font-extrabold text-2xl tracking-wide text-white leading-none">PTK MS</h1>
-          <p id="hdrUnitSub" class="text-xs text-slate-400">EMS & Rescue Unit • v3.2</p>
+          <p id="hdrUnitSub" class="text-xs text-slate-400">EMS & Rescue Unit</p>
         </div>
       </div>
 
@@ -57,7 +56,6 @@
       </div>
     </div>
 
-    <!-- Navigation Tabs -->
     <nav class="max-w-7xl mx-auto px-4 flex gap-1 overflow-x-auto pb-2 text-sm">
       <button data-tab="builder" class="nav-tab px-3.5 py-1.5 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40 whitespace-nowrap">สร้างการ์ด</button>
       <button data-tab="org" class="nav-tab px-3.5 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800/70 whitespace-nowrap">ผังองค์กร</button>
@@ -69,11 +67,8 @@
 
   <main class="max-w-7xl w-full mx-auto px-4 py-6 flex-1">
 
-    <!-- TAB: BUILDER -->
     <section id="tab-builder" class="grid lg:grid-cols-12 gap-6 items-start">
-      <!-- Left: Member List & Form -->
       <div class="lg:col-span-7 space-y-5">
-        <!-- Member Selector -->
         <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div class="flex gap-2">
@@ -85,7 +80,6 @@
           <div id="memberChips" class="flex flex-wrap gap-2"></div>
         </div>
 
-        <!-- Profile Editor -->
         <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-5 space-y-5">
           <div class="flex items-center justify-between border-b border-slate-800 pb-3">
             <h2 class="font-semibold text-white">ข้อมูลสมาชิก & ค่าพลัง (Profile Editor)</h2>
@@ -95,11 +89,11 @@
           <div class="grid sm:grid-cols-2 gap-4">
             <div>
               <label class="text-xs text-slate-400">รหัสประจำตัว (Code)</label>
-              <input id="fId" type="text" class="mt-1 w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm focus:border-amber-500 outline-none" placeholder="PTKMS-6001" />
+              <input id="fId" type="text" class="mt-1 w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm focus:border-amber-500 outline-none" placeholder="เช่น PTKMS-6001" />
             </div>
             <div>
               <label class="text-xs text-slate-400">ชื่อ-นามสกุล (Full Name)</label>
-              <input id="fName" type="text" class="mt-1 w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm focus:border-amber-500 outline-none" placeholder="SUPHAKIT" />
+              <input id="fName" type="text" class="mt-1 w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm focus:border-amber-500 outline-none" placeholder="กรอกชื่อสมาชิก" />
             </div>
             <div class="sm:col-span-2">
               <label class="text-xs text-slate-400">ตำแหน่ง / ยศ (Title / Rank)</label>
@@ -123,7 +117,6 @@
             </div>
           </div>
 
-          <!-- Photo Upload & Pan/Zoom -->
           <div class="border border-sky-500/30 bg-sky-950/20 rounded-xl p-4 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <span class="text-xs font-semibold text-sky-300">รูปโปรไฟล์ & ปรับตำแหน่ง/ซูม (PHOTO PAN & ZOOM)</span>
@@ -159,13 +152,11 @@
             </div>
           </div>
 
-          <!-- 6 Stats -->
           <div class="space-y-2">
             <h3 class="text-xs font-semibold text-slate-300">ค่าพลัง 6 ด้าน (Attributes)</h3>
             <div id="statsContainer" class="grid sm:grid-cols-2 gap-3"></div>
           </div>
 
-          <!-- Multi-select chips -->
           <div class="space-y-3">
             <div>
               <div class="text-xs text-slate-300 mb-1.5">บทบาทที่ปฏิบัติได้ (Roles)</div>
@@ -181,7 +172,6 @@
             </div>
           </div>
 
-          <!-- Member Editable Zone -->
           <div class="border border-emerald-500/30 bg-emerald-950/20 rounded-xl p-4 space-y-3">
             <div class="text-xs font-semibold text-emerald-300">MEMBER EDITABLE ZONE (แก้ไขได้เสมอแม้ในโหมดสมาชิก)</div>
             <div class="grid sm:grid-cols-2 gap-3">
@@ -199,7 +189,6 @@
             </div>
           </div>
 
-          <!-- Action Buttons -->
           <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-800">
             <button id="saveBtn" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-sm">บันทึกขึ้นคลาวด์ (Save)</button>
             <button id="exportPngBtn" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-sm">Export PNG 840×1260</button>
@@ -209,15 +198,11 @@
         </div>
       </div>
 
-      <!-- Right: Live 2:3 Card Preview -->
       <div class="lg:col-span-5 lg:sticky lg:top-28 flex flex-col items-center">
-        <div id="liveCard" class="w-full max-w-[380px] aspect-[2/3] rounded-3xl overflow-hidden bg-[#0b1120] border-2 tier-s relative flex flex-col select-none">
-          <!-- Photo -->
+        <div id="liveCard" class="w-full max-w-[380px] aspect-[2/3] rounded-3xl overflow-hidden bg-[#0b1120] border-2 tier-c relative flex flex-col select-none">
           <div class="relative h-[56%] w-full overflow-hidden rounded-t-[22px] bg-[#0b1120]">
             <img id="pvPhoto" src="" alt="" class="w-full h-full object-cover" crossorigin="anonymous" />
-            <!-- Seamless feathering -->
             <div class="absolute inset-0 pointer-events-none" style="background: linear-gradient(to bottom, rgba(11,17,32,.35) 0%, transparent 18%, transparent 58%, #0b1120 100%), linear-gradient(to right, #0b1120 0%, transparent 12%, transparent 88%, #0b1120 100%);"></div>
-            <!-- Top Badges -->
             <div class="absolute top-3.5 left-4 right-4 flex items-start justify-between">
               <div class="bg-slate-950/70 backdrop-blur border border-amber-500/40 rounded-xl px-3 py-1 text-center">
                 <div id="pvOvr" class="font-cond font-extrabold text-3xl text-amber-400 leading-none">75</div>
@@ -225,22 +210,19 @@
               </div>
               <div class="text-right">
                 <div id="pvDivBadge" class="text-[10px] px-2.5 py-0.5 rounded-full bg-slate-950/75 border border-slate-600 text-slate-200 font-semibold">EMS</div>
-                <div id="pvId" class="text-[10px] text-slate-300 mt-1 font-cond tracking-wider">PTKMS-6001</div>
+                <div id="pvId" class="text-[10px] text-slate-300 mt-1 font-cond tracking-wider"></div>
               </div>
             </div>
           </div>
 
-          <!-- Card Body -->
           <div class="flex-1 px-5 pb-4 -mt-4 relative z-10 flex flex-col justify-between">
-            <div class="text-center">
-              <h3 id="pvName" class="font-cond font-extrabold text-3xl text-white tracking-wide leading-tight">SUPHAKIT</h3>
-              <p id="pvTitle" class="text-xs text-amber-300 font-medium mt-0.5">หัวหน้าชุดปฏิบัติการ</p>
+            <div class="text-center min-h-[58px]">
+              <h3 id="pvName" class="font-cond font-extrabold text-3xl text-white tracking-wide leading-tight"></h3>
+              <p id="pvTitle" class="text-xs text-amber-300 font-medium mt-0.5"></p>
             </div>
 
-            <!-- 6 Stats grid -->
             <div id="pvStats" class="grid grid-cols-3 gap-1.5 my-2 text-center"></div>
 
-            <!-- Footer -->
             <div class="border-t border-slate-800/80 pt-2 flex items-center justify-between text-[10px] text-slate-400">
               <span id="pvMbti" class="px-2 py-0.5 rounded bg-slate-800 text-slate-200 font-semibold">ISTP</span>
               <span id="pvWarp" class="truncate max-w-[190px] text-amber-200/90"></span>
@@ -251,7 +233,6 @@
       </div>
     </section>
 
-    <!-- TAB: ORG CHART -->
     <section id="tab-org" class="hidden space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <h2 class="text-lg font-semibold text-white">ผังองค์กร (Org Chart)</h2>
@@ -264,19 +245,16 @@
       <div id="orgContent"></div>
     </section>
 
-    <!-- TAB: LEADERBOARD -->
     <section id="tab-rank" class="hidden space-y-4">
       <h2 class="text-lg font-semibold text-white">จัดอันดับสมาชิกตามค่า OVR (Leaderboard)</h2>
       <div id="rankList" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </section>
 
-    <!-- TAB: GLOSSARY -->
     <section id="tab-glossary" class="hidden space-y-6">
       <h2 class="text-lg font-semibold text-white">พจนานุกรมคำย่อทั้งหมดในระบบ (Glossary)</h2>
       <div id="glossaryContent" class="grid md:grid-cols-2 gap-4"></div>
     </section>
 
-    <!-- TAB: CONFIG -->
     <section id="tab-config" class="hidden max-w-2xl space-y-5">
       <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-5 space-y-4">
         <h2 class="text-lg font-semibold text-white">ตั้งค่าหน่วย (White-Label Unit Config)</h2>
@@ -292,19 +270,19 @@
       </div>
 
       <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-5 space-y-3">
-        <h3 class="font-semibold text-white text-sm">สำรอง / กู้คืนข้อมูล (JSON Backup)</h3>
+        <h3 class="font-semibold text-white text-sm">สำรอง / กู้คืน / ล้างข้อมูล (JSON & Local)</h3>
         <div class="flex flex-wrap gap-2">
           <button id="exportJsonBtn" class="px-4 py-2 rounded-xl bg-sky-500/20 text-sky-300 border border-sky-500/40 text-sm">Export JSON</button>
           <label class="px-4 py-2 rounded-xl bg-slate-800 text-slate-200 border border-slate-700 text-sm cursor-pointer">
             Import JSON
             <input id="importJsonFile" type="file" accept=".json" class="hidden" />
           </label>
+          <button id="clearLocalBtn" class="px-4 py-2 rounded-xl bg-rose-500/15 text-rose-300 border border-rose-500/30 text-sm">ล้างแคชในเครื่อง</button>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- PNG Preview Modal -->
   <div id="pngModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-4 space-y-3">
       <div class="flex items-center justify-between">
@@ -318,7 +296,6 @@
     </div>
   </div>
 
-  <!-- Inspect Modal -->
   <div id="inspectModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full p-5 relative">
       <button id="closeInspectModal" class="absolute top-3 right-4 text-slate-400 hover:text-white text-lg">✕</button>
@@ -326,7 +303,6 @@
     </div>
   </div>
 
-  <!-- Toast -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-semibold text-sm shadow-xl"></div>
 
   <script>
@@ -398,26 +374,26 @@
       selectedId: null
     };
 
-    const defaultSample = () => ([{
-      id: 'PTKMS-6001',
-      name: 'SUPHAKIT',
-      title: 'หัวหน้าชุดปฏิบัติการ',
+    const makeBlankMember = () => ({
+      id: '',
+      name: '',
+      title: '',
       primary_role: 'MED',
       primary_div: 'EMS',
-      blood_type: 'O+',
-      mbti: 'ENTJ',
-      warp_zone: 'IG : suphakit.ice',
+      blood_type: 'ไม่ระบุ',
+      mbti: 'ISTP',
+      warp_zone: '',
       status: 'active',
-      stat_med: 92, stat_res: 88, stat_phy: 86, stat_spd: 89, stat_dec: 94, stat_com: 91,
-      roles: ['CMD','IC','MED'],
-      certs: ['Paramedic','ACLS Provider','PHTLS'],
+      stat_med: 75, stat_res: 75, stat_phy: 75, stat_spd: 75, stat_dec: 75, stat_com: 75,
+      roles: [],
+      certs: [],
       divisions: ['EMS'],
       photo_url: '',
       photo_fit: 'cover',
       photo_zoom: 100,
       photo_x: 50,
       photo_y: 25
-    }]);
+    });
 
     function showToast(msg, isErr = false) {
       const el = document.getElementById('toast');
@@ -452,19 +428,20 @@
 
     async function loadCloudData() {
       try {
-        if (!sb) throw new Error('no supabase');
-        const [{ data: cfg }, { data: mems, error }] = await Promise.all([
+        if (!sb) throw new Error('SDK ไม่พร้อมใช้งาน');
+        const [{ data: cfg, error: cfgErr }, { data: mems, error }] = await Promise.all([
           sb.from('unit_config').select('*').eq('id', 1).maybeSingle(),
           sb.from('members').select('*').order('updated_at', { ascending: false })
         ]);
+        if (cfgErr) throw cfgErr;
         if (error) throw error;
         if (cfg) state.unitConfig = cfg;
-        state.members = (mems && mems.length) ? mems : defaultSample();
+        state.members = Array.isArray(mems) ? mems : [];
         setCloudBadge(true, 'Cloud Connected (Supabase)');
       } catch (e) {
         const local = localStorage.getItem('ptk_members_v32');
-        state.members = local ? JSON.parse(local) : defaultSample();
-        setCloudBadge(false, 'Offline / Local Mode');
+        state.members = local ? JSON.parse(local) : [];
+        setCloudBadge(false, `Offline / Local Mode (${e.message || 'check RLS'})`);
       }
       state.selectedId = state.members[0]?.id || null;
       applyUnitConfigUI();
@@ -473,13 +450,12 @@
 
     function applyUnitConfigUI() {
       document.getElementById('hdrUnitName').textContent = state.unitConfig.unit_name || 'PTK MS';
-      document.getElementById('hdrUnitSub').textContent = `${state.unitConfig.unit_subtitle || 'EMS & Rescue Unit'} • v3.2`;
+      document.getElementById('hdrUnitSub').textContent = state.unitConfig.unit_subtitle || 'EMS & Rescue Unit';
       document.getElementById('cfgName').value = state.unitConfig.unit_name || 'PTK MS';
       document.getElementById('cfgSub').value = state.unitConfig.unit_subtitle || 'EMS & Rescue Unit';
     }
 
     function initStaticControls() {
-      // Rank Presets
       const rp = document.getElementById('rankPresets');
       rp.innerHTML = RANK_PRESETS.map(r => `<button type="button" data-rank="${r}" class="text-[11px] px-2.5 py-1 rounded-full border border-slate-700 bg-slate-950 hover:border-amber-500/60 text-slate-300 transition">${r}</button>`).join('');
       rp.querySelectorAll('button').forEach(btn => {
@@ -489,12 +465,10 @@
         });
       });
 
-      // Selects
       document.getElementById('fPrimaryRole').innerHTML = Object.keys(DICT.roles).map(k => `<option value="${k}">${k}</option>`).join('');
       document.getElementById('fPrimaryDiv').innerHTML = Object.keys(DICT.divisions).map(k => `<option value="${k}">${k}</option>`).join('');
       document.getElementById('fMbti').innerHTML = MBTI_LIST.map(m => `<option value="${m}">${m}</option>`).join('');
 
-      // 6 Stat Sliders
       const sc = document.getElementById('statsContainer');
       sc.innerHTML = Object.entries(DICT.stats).map(([key, info]) => `
         <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-2.5">
@@ -506,7 +480,6 @@
         </div>
       `).join('');
 
-      // Multi-select chips
       const renderChips = (elId, obj, cls) => {
         document.getElementById(elId).innerHTML = Object.entries(obj).map(([k, desc]) => `
           <label class="${cls} cursor-pointer inline-flex items-center px-2.5 py-1 rounded-full border border-slate-700 bg-slate-950 text-xs text-slate-300 transition">
@@ -519,7 +492,6 @@
       renderChips('certsChips', DICT.certs, 'chip-cert');
       renderChips('divsChips', DICT.divisions, 'chip-div');
 
-      // Bind live updates
       document.querySelectorAll('#tab-builder input, #tab-builder select').forEach(el => {
         el.addEventListener('input', syncFormToPreview);
         el.addEventListener('change', syncFormToPreview);
@@ -529,8 +501,8 @@
     function getCurrentMemberObj() {
       const getChecked = (sel) => [...document.querySelectorAll(`${sel} input:checked`)].map(i => i.value);
       return {
-        id: document.getElementById('fId').value.trim() || 'PTK-NEW',
-        name: document.getElementById('fName').value.trim() || 'UNNAMED',
+        id: document.getElementById('fId').value.trim(),
+        name: document.getElementById('fName').value.trim(),
         title: document.getElementById('fTitle').value.trim(),
         primary_role: document.getElementById('fPrimaryRole').value,
         primary_div: document.getElementById('fPrimaryDiv').value,
@@ -572,22 +544,22 @@
     }
 
     function loadMemberToForm(m) {
-      if (!m) return;
-      state.selectedId = m.id;
-      document.getElementById('fId').value = m.id || '';
-      document.getElementById('fName').value = m.name || '';
-      document.getElementById('fTitle').value = m.title || '';
-      document.getElementById('fPrimaryRole').value = m.primary_role || 'MED';
-      document.getElementById('fPrimaryDiv').value = m.primary_div || 'EMS';
-      document.getElementById('fBlood').value = m.blood_type || 'ไม่ระบุ';
-      document.getElementById('fMbti').value = m.mbti || 'ISTP';
-      document.getElementById('fWarp').value = m.warp_zone || '';
-      document.getElementById('fPhotoUrl').value = m.photo_url || '';
-      document.getElementById('fZoom').value = m.photo_zoom ?? 100;
-      document.getElementById('fX').value = m.photo_x ?? 50;
-      document.getElementById('fY').value = m.photo_y ?? 25;
+      const data = m || makeBlankMember();
+      state.selectedId = m ? m.id : null;
+      document.getElementById('fId').value = data.id || '';
+      document.getElementById('fName').value = data.name || '';
+      document.getElementById('fTitle').value = data.title || '';
+      document.getElementById('fPrimaryRole').value = data.primary_role || 'MED';
+      document.getElementById('fPrimaryDiv').value = data.primary_div || 'EMS';
+      document.getElementById('fBlood').value = data.blood_type || 'ไม่ระบุ';
+      document.getElementById('fMbti').value = data.mbti || 'ISTP';
+      document.getElementById('fWarp').value = data.warp_zone || '';
+      document.getElementById('fPhotoUrl').value = data.photo_url || '';
+      document.getElementById('fZoom').value = data.photo_zoom ?? 100;
+      document.getElementById('fX').value = data.photo_x ?? 50;
+      document.getElementById('fY').value = data.photo_y ?? 25;
       ['stat_med','stat_res','stat_phy','stat_spd','stat_dec','stat_com'].forEach(k => {
-        document.getElementById(`f_${k}`).value = m[k] ?? 75;
+        document.getElementById(`f_${k}`).value = data[k] ?? 75;
       });
       const setChecked = (sel, arr = []) => {
         document.querySelectorAll(`${sel} label`).forEach(lbl => {
@@ -596,21 +568,19 @@
           lbl.classList.toggle('chip-active', inp.checked);
         });
       };
-      setChecked('#rolesChips', m.roles || []);
-      setChecked('#certsChips', m.certs || []);
-      setChecked('#divsChips', m.divisions || []);
-      document.getElementById('archiveBtn').textContent = m.status === 'inactive' ? 'คืนสถานะประจำการ' : 'ย้ายเข้าคลังเก็บ';
-      setPhotoFitUI(m.photo_fit || 'cover');
+      setChecked('#rolesChips', data.roles || []);
+      setChecked('#certsChips', data.certs || []);
+      setChecked('#divsChips', data.divisions || []);
+      document.getElementById('archiveBtn').textContent = data.status === 'inactive' ? 'คืนสถานะประจำการ' : 'ย้ายเข้าคลังเก็บ';
+      setPhotoFitUI(data.photo_fit || 'cover');
       syncFormToPreview();
     }
 
     function syncFormToPreview() {
       const m = getCurrentMemberObj();
-      // Update chip visuals
       document.querySelectorAll('#rolesChips label, #certsChips label, #divsChips label').forEach(lbl => {
         lbl.classList.toggle('chip-active', lbl.querySelector('input').checked);
       });
-      // Labels
       document.getElementById('lblZoom').textContent = `${m.photo_zoom}%`;
       document.getElementById('lblX').textContent = `${m.photo_x}%`;
       document.getElementById('lblY').textContent = `${m.photo_y}%`;
@@ -625,7 +595,7 @@
       document.getElementById('pvDivBadge').textContent = m.primary_div;
       document.getElementById('pvId').textContent = m.id;
       document.getElementById('pvName').textContent = m.name;
-      document.getElementById('pvTitle').textContent = m.title || '-';
+      document.getElementById('pvTitle').textContent = m.title;
       document.getElementById('pvMbti').textContent = m.mbti;
       document.getElementById('pvWarp').textContent = m.warp_zone;
 
@@ -655,12 +625,12 @@
       const list = state.members.filter(m => (m.status || 'active') === state.filterStatus);
       const wrap = document.getElementById('memberChips');
       if (!list.length) {
-        wrap.innerHTML = `<span class="text-xs text-slate-500">ไม่มีรายการในหมวดนี้</span>`;
+        wrap.innerHTML = `<span class="text-xs text-slate-500">ยังไม่มีข้อมูลสมาชิกในหมวดนี้ — กรอกฟอร์มหรือกด "+ เพิ่มสมาชิกใหม่"</span>`;
         return;
       }
       wrap.innerHTML = list.map(m => `
         <button data-id="${m.id}" class="text-xs px-3 py-1.5 rounded-xl border transition ${m.id === state.selectedId ? 'bg-amber-500/20 border-amber-500 text-amber-200' : 'bg-slate-950 border-slate-700 text-slate-300 hover:border-slate-500'}">
-          ${m.id} • ${m.name}
+          ${m.id} • ${m.name || '-'}
         </button>
       `).join('');
       wrap.querySelectorAll('button').forEach(b => {
@@ -675,6 +645,10 @@
     function renderOrg() {
       const active = state.members.filter(m => (m.status || 'active') === 'active');
       const box = document.getElementById('orgContent');
+      if (!active.length) {
+        box.innerHTML = `<div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-8 text-center text-sm text-slate-400">ยังไม่มีสมาชิกในผังองค์กร</div>`;
+        return;
+      }
       if (state.orgView === 'table') {
         box.innerHTML = `
           <div class="overflow-x-auto bg-slate-900/70 border border-slate-800 rounded-2xl">
@@ -684,7 +658,7 @@
               </thead>
               <tbody>${active.map(m => `
                 <tr data-inspect="${m.id}" class="border-b border-slate-800/60 hover:bg-slate-800/50 cursor-pointer">
-                  <td class="p-3 font-cond">${m.id}</td><td class="p-3 text-white">${m.name}</td><td class="p-3">${m.title||'-'}</td>
+                  <td class="p-3 font-cond">${m.id}</td><td class="p-3 text-white">${m.name||'-'}</td><td class="p-3">${m.title||'-'}</td>
                   <td class="p-3">${m.primary_div}</td><td class="p-3 text-amber-400 font-bold">${calcOvr(m)}</td>
                 </tr>`).join('')}
               </tbody>
@@ -698,7 +672,7 @@
             <div class="text-xs font-semibold text-amber-400 mb-3">${div} (${arr.length})</div>
             <div class="flex flex-wrap gap-3">
               ${arr.map(m => `<button data-inspect="${m.id}" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 hover:border-amber-500 text-left">
-                <div class="text-sm font-semibold text-white">${m.name}</div>
+                <div class="text-sm font-semibold text-white">${m.name||'-'}</div>
                 <div class="text-[11px] text-slate-400">${m.title||m.primary_role} • OVR ${calcOvr(m)}</div>
               </button>`).join('')}
             </div>
@@ -710,23 +684,26 @@
               <span class="text-xs text-slate-400 font-cond">${m.id}</span>
               <span class="text-xs px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-cond">OVR ${calcOvr(m)}</span>
             </div>
-            <div class="font-semibold text-white">${m.name}</div>
+            <div class="font-semibold text-white">${m.name||'-'}</div>
             <div class="text-xs text-amber-300/90">${m.title || '-'}</div>
             <div class="text-[11px] text-slate-400 mt-2">${m.primary_div} • ${m.primary_role}</div>
           </button>`).join('')}</div>`;
       }
-      box.querySelectorAll('[data-inspect]').forEach(el => {
-        el.addEventListener('click', () => openInspect(el.dataset.inspect));
-      });
+      box.querySelectorAll('[data-inspect]').forEach(el => el.addEventListener('click', () => openInspect(el.dataset.inspect)));
     }
 
     function renderRank() {
       const sorted = [...state.members].filter(m => (m.status || 'active') === 'active').sort((a,b) => calcOvr(b) - calcOvr(a));
-      document.getElementById('rankList').innerHTML = sorted.map((m, i) => `
+      const el = document.getElementById('rankList');
+      if (!sorted.length) {
+        el.innerHTML = `<div class="col-span-full bg-slate-900/60 border border-slate-800 rounded-2xl p-8 text-center text-sm text-slate-400">ยังไม่มีข้อมูลสำหรับจัดอันดับ</div>`;
+        return;
+      }
+      el.innerHTML = sorted.map((m, i) => `
         <button data-inspect="${m.id}" class="text-left bg-slate-900/70 border border-slate-800 hover:border-amber-500/60 rounded-2xl p-4 flex items-center gap-3">
           <div class="font-cond font-extrabold text-3xl text-amber-400 w-10 text-center">#${i+1}</div>
           <div class="flex-1">
-            <div class="font-semibold text-white">${m.name}</div>
+            <div class="font-semibold text-white">${m.name||'-'}</div>
             <div class="text-xs text-slate-400">${m.title||m.primary_role} • ${m.primary_div}</div>
           </div>
           <div class="font-cond font-bold text-2xl text-white">${calcOvr(m)}</div>
@@ -758,7 +735,7 @@
         </div>
         <div class="space-y-2 text-sm">
           <div class="text-xs text-slate-400 font-cond">${m.id}</div>
-          <h3 class="text-2xl font-bold text-white">${m.name}</h3>
+          <h3 class="text-2xl font-bold text-white">${m.name||'-'}</h3>
           <p class="text-amber-300 text-xs">${m.title || '-'}</p>
           <div class="pt-2 border-t border-slate-800 text-xs space-y-1">
             <div><span class="text-slate-400">OVR:</span> <b class="text-amber-400">${calcOvr(m)}</b></div>
@@ -774,7 +751,7 @@
 
     function renderAll() {
       renderMemberChips();
-      loadMemberToForm(state.members.find(m => m.id === state.selectedId) || state.members[0]);
+      loadMemberToForm(state.members.find(m => m.id === state.selectedId) || state.members[0] || null);
       renderOrg();
       renderRank();
       renderGlossary();
@@ -782,19 +759,20 @@
 
     async function saveCurrentMember() {
       const m = getCurrentMemberObj();
+      if (!m.id || !m.name) {
+        showToast('กรุณากรอกรหัสและชื่อสมาชิกก่อนบันทึก', true);
+        return;
+      }
       m.updated_at = new Date().toISOString();
       const idx = state.members.findIndex(x => x.id === m.id);
       if (idx >= 0) state.members[idx] = m; else state.members.unshift(m);
       state.selectedId = m.id;
       localStorage.setItem('ptk_members_v32', JSON.stringify(state.members));
       try {
-        if (sb) {
-          const { error } = await sb.from('members').upsert(m, { onConflict: 'id' });
-          if (error) throw error;
-          showToast('บันทึกขึ้นคลาวด์ Supabase สำเร็จ');
-        } else {
-          showToast('บันทึกในเครื่องแล้ว (Offline)');
-        }
+        if (!sb) throw new Error('no supabase');
+        const { error } = await sb.from('members').upsert(m, { onConflict: 'id' });
+        if (error) throw error;
+        showToast('บันทึกขึ้นคลาวด์ Supabase สำเร็จ');
       } catch (e) {
         showToast('บันทึกในเครื่องแล้ว (คลาวด์ขัดข้อง)', true);
       }
@@ -802,8 +780,8 @@
     }
 
     async function exportPng840() {
-      await saveCurrentMember();
       const m = getCurrentMemberObj();
+      if (m.id && m.name) await saveCurrentMember();
       const canvas = document.createElement('canvas');
       canvas.width = 840; canvas.height = 1260;
       const ctx = canvas.getContext('2d');
@@ -847,8 +825,7 @@
       ctx.fillStyle = '#fcd34d'; ctx.font = '500 30px Kanit, sans-serif';
       ctx.fillText(m.title || '', 420, 818);
 
-      const entries = Object.entries(DICT.stats);
-      entries.forEach(([k, info], i) => {
+      Object.entries(DICT.stats).forEach(([k, info], i) => {
         const col = i % 3, row = Math.floor(i / 3);
         const x = 60 + col * 246, y = 870 + row * 125;
         ctx.fillStyle = '#0f172a'; ctx.fillRect(x, y, 224, 102);
@@ -864,11 +841,10 @@
       const url = canvas.toDataURL('image/png');
       document.getElementById('pngPreviewImg').src = url;
       document.getElementById('downloadPngLink').href = url;
-      document.getElementById('downloadPngLink').download = `${m.id}.png`;
+      document.getElementById('downloadPngLink').download = `${m.id || 'ptk-card'}.png`;
       document.getElementById('pngModal').classList.remove('hidden');
     }
 
-    // Event Bindings
     document.querySelectorAll('.nav-tab').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.nav-tab').forEach(b => b.className = 'nav-tab px-3.5 py-1.5 rounded-lg text-slate-300 hover:bg-slate-800/70 whitespace-nowrap');
@@ -923,9 +899,9 @@
     document.getElementById('closeInspectModal').onclick = () => document.getElementById('inspectModal').classList.add('hidden');
 
     document.getElementById('newMemberBtn').onclick = () => {
-      const m = { id: `PTK-${Math.floor(1000+Math.random()*8999)}`, name: 'NEW MEMBER', title: '', primary_role: 'MED', primary_div: 'EMS', blood_type: 'ไม่ระบุ', mbti: 'ISTP', warp_zone: '', status: 'active', stat_med: 75, stat_res: 75, stat_phy: 75, stat_spd: 75, stat_dec: 75, stat_com: 75, roles: [], certs: [], divisions: ['EMS'], photo_url: '', photo_fit: 'cover', photo_zoom: 100, photo_x: 50, photo_y: 25 };
-      state.members.unshift(m);
-      loadMemberToForm(m);
+      const blank = makeBlankMember();
+      state.selectedId = null;
+      loadMemberToForm(blank);
       renderMemberChips();
     };
 
@@ -938,6 +914,7 @@
       const next = cur.status === 'inactive' ? 'active' : 'inactive';
       if (!confirm(next === 'inactive' ? `ต้องการย้าย ${cur.name} เข้าคลังเก็บ (Archive) หรือไม่?` : `ต้องการคืนสถานะประจำการให้ ${cur.name} หรือไม่?`)) return;
       cur.status = next;
+      localStorage.setItem('ptk_members_v32', JSON.stringify(state.members));
       if (sb) await sb.from('members').update({ status: next }).eq('id', cur.id);
       showToast('อัปเดตสถานะแล้ว');
       renderAll();
@@ -947,6 +924,7 @@
       const cur = state.members.find(m => m.id === state.selectedId);
       if (!cur || !confirm(`ยืนยันการลบ ${cur.name} (${cur.id}) ถาวรหรือไม่?`)) return;
       state.members = state.members.filter(m => m.id !== cur.id);
+      localStorage.setItem('ptk_members_v32', JSON.stringify(state.members));
       if (sb) await sb.from('members').delete().eq('id', cur.id);
       state.selectedId = state.members[0]?.id || null;
       showToast('ลบสมาชิกแล้ว');
@@ -959,6 +937,15 @@
       if (sb) await sb.from('unit_config').upsert({ id: 1, ...state.unitConfig, updated_at: new Date().toISOString() });
       applyUnitConfigUI();
       showToast('บันทึกตั้งค่าหน่วยแล้ว');
+    };
+
+    document.getElementById('clearLocalBtn').onclick = () => {
+      if (!confirm('ล้างข้อมูลแคชในเครื่องทั้งหมดหรือไม่?')) return;
+      localStorage.removeItem('ptk_members_v32');
+      state.members = [];
+      state.selectedId = null;
+      renderAll();
+      showToast('ล้างแคชในเครื่องแล้ว');
     };
 
     document.getElementById('exportJsonBtn').onclick = () => {
