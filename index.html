@@ -21,12 +21,14 @@
       cursor: help; margin-left: 4px; background: #0f172a;
     }
     .tooltip-box {
-      position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%);
-      background: #0f172a; color: #f8fafc; border: 1px solid #334155;
-      padding: 6px 10px; border-radius: 8px; font-size: 11px; line-height: 1.35;
-      white-space: nowrap; z-index: 60; opacity: 0; pointer-events: none;
-      transition: opacity .15s ease; box-shadow: 0 10px 25px rgba(0,0,0,.5);
-    }
+  position: absolute; bottom: calc(100% + 6px); left: 0;
+  background: #0f172a; color: #f8fafc; border: 1px solid #334155;
+  padding: 6px 10px; border-radius: 8px; font-size: 11px; line-height: 1.35;
+  width: max-content; max-width: min(240px, calc(100vw - 48px));
+  white-space: normal; text-align: left;
+  z-index: 60; opacity: 0; pointer-events: none;
+  transition: opacity .15s ease; box-shadow: 0 10px 25px rgba(0,0,0,.5);
+}
     .tooltip-wrap:hover .tooltip-box, .tooltip-wrap:focus-within .tooltip-box { opacity: 1; }
     .chip-active { border-color: #f59e0b !important; background: rgba(245,158,11,.15) !important; color: #fde68a !important; }
     .tier-s { border-color: #f59e0b; box-shadow: 0 0 28px rgba(245,158,11,.24); }
